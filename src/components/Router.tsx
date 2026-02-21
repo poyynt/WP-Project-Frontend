@@ -1,0 +1,38 @@
+import React from "react";
+import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
+import { useAuth } from "../authContext";
+import Login from "./Login";
+import Stub from "./Stub";
+
+const PrivateRoute = ({ children }: {children: any}) => {
+    const authState = useAuth();
+    if (!authState.token) {
+        return <Navigate to="/login" />;
+    }
+
+    return children;
+};
+
+const Router = () => (
+    <BrowserRouter>
+        <Routes>
+            <Route
+                path="/login"
+                element={
+                    <Login />
+                }
+            />
+            <Route
+                path="/stub"
+                element={
+                    <PrivateRoute>
+                        <Stub />
+                    </PrivateRoute>
+                }
+            />
+            <Route element={<h1>Page not found</h1>} />
+        </Routes>
+    </BrowserRouter>
+);
+
+export default Router;
