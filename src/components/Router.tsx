@@ -1,14 +1,15 @@
 import React from "react";
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import { useAuth } from "../authContext";
+import {BrowserRouter, Navigate, Route, Routes} from "react-router-dom";
+import {useAuth} from "../authContext";
 import Login from "./Login";
 import Stub from "./Stub";
 import Register from "./Register";
+import Home from "./Home";
 
-const PrivateRoute = ({ children }: {children: any}) => {
+const PrivateRoute = ({children}: { children: any }) => {
     const authState = useAuth();
     if (!authState.token) {
-        return <Navigate to="/login" />;
+        return <Navigate to="/login"/>;
     }
 
     return children;
@@ -20,24 +21,30 @@ const Router = () => (
             <Route
                 path="/login"
                 element={
-                    <Login />
+                    <Login/>
                 }
             />
             <Route
                 path="/register"
                 element={
-                    <Register />
+                    <Register/>
+                }
+            />
+            <Route
+                path="/"
+                element={
+                    <Home />
                 }
             />
             <Route
                 path="/stub"
                 element={
                     <PrivateRoute>
-                        <Stub />
+                        <Stub/>
                     </PrivateRoute>
                 }
             />
-            <Route element={<h1>Page not found</h1>} />
+            <Route element={<h1>Page not found</h1>}/>
         </Routes>
     </BrowserRouter>
 );
