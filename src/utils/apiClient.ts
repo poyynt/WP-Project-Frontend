@@ -15,7 +15,7 @@ const client = async (
         customConfig?: any,
         headers?: any,
         data?: any,
-        method?: "GET" | "POST",
+        method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE",
     }
 ) => {
     const accessToken = localStorage.getItem("access_token");
