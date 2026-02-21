@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { useAuth } from "../authContext";
 import Login from "./Login";
 import Stub from "./Stub";
+import Register from "./Register";
 
 const PrivateRoute = ({ children }: {children: any}) => {
     const authState = useAuth();
@@ -20,6 +21,12 @@ const Router = () => (
                 path="/login"
                 element={
                     <Login />
+                }
+            />
+            <Route
+                path="/register"
+                element={
+                    <Register />
                 }
             />
             <Route
