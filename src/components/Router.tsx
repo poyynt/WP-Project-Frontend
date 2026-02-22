@@ -6,6 +6,7 @@ import Stub from "./Stub";
 import Register from "./Register";
 import Home from "./Home";
 import MostWanted from "./MostWanted";
+import CasesView from "./CasesView";
 
 const PrivateRoute = ({children}: { children: any }) => {
     const authState = useAuth();
@@ -41,6 +42,12 @@ const Router = () => (
                 path="/most_wanted"
                 element={
                     <MostWanted />
+                }
+            />
+            <Route
+                path="/cases"
+                element={
+                    <CasesView />
                 }
             />
             <Route

@@ -1,0 +1,67 @@
+import React, {useEffect, useState} from "react"
+import CaseCard, {Case} from "./CaseCard"
+import CaseModal from "./CaseModal"
+import apiClient from "../utils/apiClient";
+import {PaginatedResponse} from "../utils/types";
+
+
+const CasesView: React.FC = () => {
+    const [cases, setCases] = useState<Case[]>([])
+    const [selectedCase, setSelectedCase] = useState<Case | null>(null)
+    const [nextPage, setNextPage] = useState<string | null>(null)
+    const [prevPage, setPrevPage] = useState<string | null>(null)
+    const [loading, setLoading] = useState(false)
+
+    useEffect(() => {
+        fetchCases("/cases/")
+    }, [])
+
+    const fetchCases = async (url: string) => {
+        setLoading(true)
+        const data: PaginatedResponse<Case> = await apiClient(url, {})
+        setCases(data.results)
+        setNextPage(data.next)
+        setPrevPage(data.previous)
+        setLoading(false)
+    }
+
+    return (
+        <div style={{padding: 24}}>
+            <h1>Cases</h1>
+
+            {loading && <p>Loading...</p>}
+
+            {cases.map((c) => (
+                <CaseCard
+                    key={c.id}
+                    caseItem={c}
+                    onClick={() => setSelectedCase(c)}
+                />
+            ))}
+
+            <div style={{marginTop: 16}}>
+                <button
+                    disabled={!prevPage}
+                    onClick={() => prevPage && fetchCases(prevPage)}
+                >
+                    Previous
+                </button>
+
+                <button
+                    disabled={!nextPage}
+                    onClick={() => nextPage && fetchCases(nextPage)}
+                    style={{marginLeft: 8}}
+                >
+                    Next
+                </button>
+            </div>
+
+            <CaseModal
+                caseItem={selectedCase}
+                onClose={() => setSelectedCase(null)}
+            />
+        </div>
+    )
+}
+
+export default CasesView
