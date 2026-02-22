@@ -49,6 +49,16 @@ const Login = () => {
                 />
                 <input type="submit" value="login" className="btn btn-primary"/>
             </form>
+
+            <div style={{marginTop: "16px"}}>
+                <button
+                    type="button"
+                    onClick={() => navigate("/register")}
+                    className="btn btn-secondary"
+                >
+                    Register
+                </button>
+            </div>
         </>
     );
 };
