@@ -7,58 +7,34 @@ import Register from "./Register";
 import Home from "./Home";
 import MostWanted from "./MostWanted";
 import CasesView from "./CasesView";
+import Layout from "./Layout";
 
 const PrivateRoute = ({children}: { children: any }) => {
     const authState = useAuth();
     if (!authState.token) {
         return <Navigate to="/login"/>;
     }
-
     return children;
 };
 
 const Router = () => (
     <BrowserRouter>
         <Routes>
-            <Route
-                path="/login"
-                element={
-                    <Login/>
-                }
-            />
-            <Route
-                path="/register"
-                element={
-                    <Register/>
-                }
-            />
-            <Route
-                path="/"
-                element={
-                    <Home/>
-                }
-            />
-            <Route
-                path="/most_wanted"
-                element={
-                    <MostWanted />
-                }
-            />
-            <Route
-                path="/cases"
-                element={
-                    <CasesView />
-                }
-            />
-            <Route
-                path="/stub"
-                element={
-                    <PrivateRoute>
-                        <Stub/>
-                    </PrivateRoute>
-                }
-            />
-            <Route element={<h1>Page not found</h1>}/>
+            <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Register />} />
+
+            <Route path="/" element={
+                <PrivateRoute>
+                    <Layout />
+                </PrivateRoute>
+            }>
+                <Route index element={<Home />} />
+                <Route path="most_wanted" element={<MostWanted />} />
+                <Route path="cases" element={<CasesView />} />
+                <Route path="stub" element={<Stub />} />
+            </Route>
+
+            <Route path="*" element={<h1>Page not found</h1>} />
         </Routes>
     </BrowserRouter>
 );
