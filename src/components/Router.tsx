@@ -5,6 +5,7 @@ import Login from "./Login";
 import Stub from "./Stub";
 import Register from "./Register";
 import Home from "./Home";
+import MostWanted from "./MostWanted";
 
 const PrivateRoute = ({children}: { children: any }) => {
     const authState = useAuth();
@@ -33,7 +34,13 @@ const Router = () => (
             <Route
                 path="/"
                 element={
-                    <Home />
+                    <Home/>
+                }
+            />
+            <Route
+                path="/most_wanted"
+                element={
+                    <MostWanted />
                 }
             />
             <Route
