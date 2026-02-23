@@ -1,5 +1,6 @@
 import apiClient from "../utils/apiClient";
 import {useEffect, useState} from "react";
+import Skeleton from "./SkeletonLayout";
 
 const Home = () => {
     const [numEmployees, setNumEmployees] = useState(null);
@@ -39,16 +40,19 @@ const Home = () => {
                 <p>
                     تعداد کل پرونده‌های حل‌شده
                 </p>
-                <p>
-                    {numSolvedCases}
-                </p>
+                {numSolvedCases !== null ?
+                    <p>{numSolvedCases}</p>
+                    : <Skeleton width="4em"/>}
             </section>
             <section>
                 <p>
                     تعداد کل کارمندان سازمان
                 </p>
                 <p>
-                    {numEmployees}
+                    {numEmployees !== null ?
+                        <p>{numEmployees}</p>
+                        : <Skeleton width="4em"/>
+                    }
                 </p>
             </section>
             <section>
@@ -56,7 +60,10 @@ const Home = () => {
                     تعداد پرونده‌های فعال
                 </p>
                 <p>
-                    {numActiveCases}
+                    {numActiveCases !== null ?
+                        <p>{numActiveCases}</p>
+                        : <Skeleton width="4em"/>
+                    }
                 </p>
             </section>
         </>

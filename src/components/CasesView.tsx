@@ -3,6 +3,7 @@ import CaseCard, {Case} from "./CaseCard"
 import CaseModal from "./CaseModal"
 import apiClient from "../utils/apiClient";
 import {PaginatedResponse} from "../utils/types";
+import Skeleton from "./SkeletonLayout";
 
 
 const CasesView: React.FC = () => {
@@ -29,15 +30,28 @@ const CasesView: React.FC = () => {
         <div style={{padding: 24}}>
             <h1>Cases</h1>
 
-            {loading && <p>Loading...</p>}
-
-            {cases.map((c) => (
+            {loading? (
+                Array.from({ length: 5 }).map((_, i) => (
+                    <div key={i} style={{
+                        border: "1px solid #ddd",
+                        padding: 16,
+                        borderRadius: 8,
+                        marginBottom: 12,
+                        cursor: "pointer",
+                    }}>
+                        <h3><Skeleton width="100%" /></h3>
+                        <p><Skeleton width="100%" /></p>
+                        <strong><Skeleton width="100%" /></strong>
+                    </div>
+                ))
+                ) :
+                (cases.map((c) => (
                 <CaseCard
                     key={c.id}
                     caseItem={c}
                     onClick={() => setSelectedCase(c)}
                 />
-            ))}
+            )))}
 
             <div style={{marginTop: 16}}>
                 <button
