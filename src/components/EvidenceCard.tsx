@@ -1,5 +1,10 @@
 import React from "react"
 
+export interface EvidenceFile {
+    id: number;
+    file: string;
+}
+
 export interface Evidence {
     id: number
     case: number
@@ -8,6 +13,7 @@ export interface Evidence {
     description: string
     metadata: Record<string, any>
     recorded_at: string
+    files?: EvidenceFile[]
 }
 
 interface Props {

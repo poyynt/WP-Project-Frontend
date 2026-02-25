@@ -1,62 +1,161 @@
-import React, {useState} from "react"
-import {Evidence} from "./EvidenceCard"
-import apiClient from "../utils/apiClient";
+import React from "react";
+import { Evidence } from "./EvidenceCard";
 
 interface Props {
-    evidence: Evidence | null
-    onClose: () => void
-    onSaved: () => void
+    evidence: Evidence;
+    onClose: () => void;
 }
 
-const EvidenceModal: React.FC<Props> = ({evidence, onClose, onSaved}) => {
-    const [form, setForm] = useState<Evidence | null>(evidence)
+const overlayStyle: React.CSSProperties = {
+    position: "fixed",
+    top: 0,
+    left: 0,
+    width: "100vw",
+    height: "100vh",
+    backgroundColor: "rgba(0,0,0,0.6)",
+    zIndex: 2000,
+    display: "flex",
+    justifyContent: "center",
+    alignItems: "center",
+};
 
-    if (!form) return null
+const dialogStyle: React.CSSProperties = {
+    backgroundColor: "#fff",
+    width: "600px",
+    maxHeight: "90vh",
+    overflowY: "auto",
+    padding: "24px",
+    borderRadius: 8,
+};
 
-    const handleChange = (field: keyof Evidence, value: any) => {
-        setForm({...form, [field]: value})
-    }
+const mediaStyle: React.CSSProperties = {
+    width: "100%",
+    maxWidth: "500px",
+    borderRadius: 6,
+    marginBottom: 12,
+};
 
-    const handleSave = async () => {
-        await apiClient(
-            `/evidences/${form.id}/`, {
-                method: "PATCH",
-                data: form,
-                headers: {
-                    "Content-Type":
-                        "application/json"
-                }
+const sectionStyle: React.CSSProperties = {
+    marginTop: 16,
+};
+
+const EvidenceModal: React.FC<Props> = ({ evidence, onClose }) => {
+
+    const renderVehicleDetails = () => (
+        <div style={sectionStyle}>
+            <h3>Vehicle Details</h3>
+            <p><strong>Model:</strong> {evidence.metadata?.vehicleModel || "-"}</p>
+            <p><strong>Color:</strong> {evidence.metadata?.vehicleColor || "-"}</p>
+            <p><strong>Plate:</strong> {evidence.metadata?.vehiclePlate || "-"}</p>
+            <p><strong>Serial:</strong> {evidence.metadata?.vehicleSerial || "-"}</p>
+        </div>
+    );
+
+    const renderIdDetails = () => {
+        const entries = Object.entries(evidence.metadata || {});
+        if (!entries.length) return null;
+
+        return (
+            <div style={sectionStyle}>
+                <h3>ID Details</h3>
+                {entries.map(([key, value]) => (
+                    <p key={key}>
+                        <strong>{key}:</strong> {String(value)}
+                    </p>
+                ))}
+            </div>
+        );
+    };
+
+    const renderFiles = () => {
+        if (!evidence.files || evidence.files.length === 0) {
+            return <p>No files attached</p>;
+        }
+
+        return evidence.files.map((file) => {
+            const url = file.file.toLowerCase();
+
+            const isImage = [".png", ".jpg", ".jpeg", ".webp", ".gif"]
+                .some(ext => url.endsWith(ext));
+
+            const isVideo = [".mp4", ".webm", ".ogg"]
+                .some(ext => url.endsWith(ext));
+
+            const isAudio = [".mp3", ".wav", ".ogg"]
+                .some(ext => url.endsWith(ext));
+
+            // MEDICAL → images only
+            if (evidence.type === "medical" && !isImage) {
+                return null;
             }
-        )
-        onSaved()
-        onClose()
-    }
+
+            return (
+                <div key={file.id}>
+                    {isImage && (
+                        <img
+                            src={file.file}
+                            alt="evidence"
+                            style={mediaStyle}
+                        />
+                    )}
+
+                    {isVideo && evidence.type === "testimony" && (
+                        <video
+                            src={file.file}
+                            controls
+                            style={mediaStyle}
+                        />
+                    )}
+
+                    {isAudio && evidence.type === "testimony" && (
+                        <audio
+                            src={file.file}
+                            controls
+                            style={{ width: "100%", marginBottom: 12 }}
+                        />
+                    )}
+
+                    {/* Fallback link */}
+                    {!isImage && !isVideo && !isAudio && (
+                        <a
+                            href={file.file}
+                            target="_blank"
+                            rel="noreferrer"
+                        >
+                            View File {file.file.split("/").pop()}
+                        </a>
+                    )}
+                </div>
+            );
+        });
+    };
 
     return (
-        <div className="modal">
-            <h3>Edit Evidence</h3>
+        <div style={overlayStyle}>
+            <div style={dialogStyle}>
+                <h2>{evidence.title}</h2>
 
-            <input
-                value={form.title}
-                onChange={(e) => handleChange("title", e.target.value)}
-            />
+                <p><strong>Type:</strong> {evidence.type}</p>
 
-            <textarea
-                value={form.description}
-                onChange={(e) => handleChange("description", e.target.value)}
-            />
+                <div style={sectionStyle}>
+                    <strong>Description:</strong>
+                    <p>{evidence.description || "-"}</p>
+                </div>
 
-            <textarea
-                value={JSON.stringify(form.metadata, null, 2)}
-                onChange={(e) =>
-                    handleChange("metadata", JSON.parse(e.target.value))
-                }
-            />
+                {evidence.type === "vehicle" && renderVehicleDetails()}
+                {evidence.type === "id" && renderIdDetails()}
 
-            <button onClick={handleSave}>Save</button>
-            <button onClick={onClose}>Close</button>
+                <div style={sectionStyle}>
+                    <h3>Files</h3>
+                    {renderFiles()}
+                </div>
+
+                <div style={{ marginTop: 24 }}>
+                    <button onClick={onClose}>Close</button>
+                </div>
+            </div>
         </div>
-    )
-}
+    );
+};
 
-export default EvidenceModal
+export default EvidenceModal;

@@ -54,16 +54,118 @@ const closeButtonStyle: React.CSSProperties = {
 
 const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
     const [selectedEvidence, setSelectedEvidence] = useState<Evidence | null>(null)
-    const [evidences, setEvidences] = useState<Evidence[]>([])
+    const [newTitle, setNewTitle] = useState("");
+    const [newDescription, setNewDescription] = useState("");
+    const [newType, setNewType] = useState("other");
+    const [evidences, setEvidences] = useState<Evidence[]>([]);
+    const [newFiles, setNewFiles] = useState<FileList | null>(null);
+    const [newMetadata, setNewMetadata] = useState<any>({});
+    const [idFields, setIdFields] = useState<{ key: string; value: string }[]>([{key: "", value: ""}]);
+
 
     useEffect(() => {
         if (caseItem) {
             setEvidences(caseItem.evidences)
         }
-    }, [caseItem])
+    }, [caseItem, setEvidences])
+
+    useEffect(() => {
+        if (caseItem) {
+            setEvidences(caseItem.evidences);
+        }
+    }, [caseItem]);
 
     if (!caseItem) return null
 
+
+    const handleIdFieldChange = (
+        index: number,
+        field: "key" | "value",
+        value: string
+    ) => {
+        setIdFields((prev) => {
+            const updated = [...prev];
+            updated[index] = {...updated[index], [field]: value};
+
+            // 1️⃣ Remove completely empty rows
+            const cleaned = updated.filter(
+                (f) => f.key.trim() !== "" || f.value.trim() !== ""
+            );
+
+            // 2️⃣ Always add exactly ONE blank row at the end
+            return [...cleaned, {key: "", value: ""}];
+        });
+    };
+
+    const createEvidence = async () => {
+        if (!newTitle) return alert("Title required");
+
+        const formData = new FormData();
+        formData.append("case", String(caseItem.id));
+        formData.append("title", newTitle);
+        formData.append("description", newDescription);
+        formData.append("type", newType);
+
+        let metadataToSend = {...newMetadata};
+        if (newType === "id") {
+            if (!newMetadata['Name']) {
+                alert("The full name of the card holder must be recorded")
+                return
+            }
+            const filtered = idFields.filter(
+                (f) => f.key.trim() !== "" && f.value.trim() !== ""
+            );
+
+            metadataToSend = {
+                ...metadataToSend,
+                ...Object.fromEntries(filtered.map((f) => [f.key, f.value])),
+            };
+        }
+        formData.append("metadata", JSON.stringify(metadataToSend));
+
+        if (newType === "medical" && !newFiles?.length) {
+            alert("At least one image is required for medical evidence")
+            return
+        }
+
+        if (newType === "vehicle") {
+            if ((newMetadata["vehiclePlate"] && newMetadata["vehicleSerial"]) ||
+                (!newMetadata["vehiclePlate"] && !newMetadata["vehicleSerial"])) {
+                alert("Exactly one of vehicle plate and serial must be set")
+                return
+            }
+            if (!newMetadata["vehicleModel"] || !newMetadata["vehicleColor"]) {
+                alert("Vehicle data is incomplete")
+                return
+            }
+        }
+
+        if (newFiles) {
+            Array.from(newFiles).forEach((file) => {
+                formData.append("files", file);
+            });
+        }
+
+        try {
+            const created = await apiClient("/evidences/", {
+                method: "POST",
+                data: formData,
+                headers: {"Content-Type": "multipart/form-data"},
+            });
+
+            setEvidences((prev) => [...prev, created]);
+
+            setNewTitle("");
+            setNewDescription("");
+            setNewType("other");
+            setNewFiles(null);
+            setNewMetadata({});
+            setIdFields([{key: "", value: ""}]);
+        } catch (err) {
+            console.error(err);
+            alert("Failed to create evidence");
+        }
+    };
 
     return (
         <div style={overlayStyle}>
@@ -75,7 +177,6 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                     </button>
                 </div>
 
-                {/* Body */}
                 <div style={bodyStyle}>
                     <section style={{marginBottom: 32}}>
                         <h3>Case Details</h3>
@@ -95,6 +196,111 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                                 onClick={() => setSelectedEvidence(ev)}
                             />
                         ))}
+
+                        <h3 style={{marginTop: 32}}>Add New Evidence</h3>
+
+                        <input
+                            placeholder="Title"
+                            value={newTitle}
+                            required
+                            onChange={(e) => setNewTitle(e.target.value)}
+                        />
+
+                        <textarea
+                            placeholder="Description"
+                            value={newDescription}
+                            required
+                            onChange={(e) => setNewDescription(e.target.value)}
+                        />
+
+                        <select
+                            value={newType}
+                            required
+                            onChange={(e) => setNewType(e.target.value)}
+                        >
+                            <option value="testimony">Testimony</option>
+                            <option value="medical">Medical</option>
+                            <option value="vehicle">Vehicle</option>
+                            <option value="id">ID Document</option>
+                            <option value="other">Other</option>
+                        </select>
+                        {newType === "testimony" &&
+                            <input
+                                type="file"
+                                multiple
+                                accept="audio/*,video/*,image/*"
+                                onChange={(e) => setNewFiles(e.target.files)}
+                            />
+                        }
+                        {newType === "medical" &&
+                            <input
+                                type="file"
+                                multiple
+                                required
+                                accept="image/*"
+                                onChange={(e) => setNewFiles(e.target.files)}
+                            />
+                        }
+                        {newType === "vehicle" &&
+                            <>
+                                <input
+                                    placeholder="Model"
+                                    required
+                                    value={newMetadata['vehicleModel']}
+                                    onChange={(e) => setNewMetadata({...newMetadata, 'vehicleModel': e.target.value})}
+                                />
+                                <input
+                                    placeholder="Color"
+                                    required
+                                    value={newMetadata['vehicleColor']}
+                                    onChange={(e) => setNewMetadata({...newMetadata, 'vehicleColor': e.target.value})}
+                                />
+                                <input
+                                    placeholder="Plate"
+                                    value={newMetadata['vehiclePlate']}
+                                    onChange={(e) => setNewMetadata({...newMetadata, 'vehiclePlate': e.target.value})}
+                                />
+                                <input
+                                    placeholder="Serial"
+                                    value={newMetadata['vehicleSerial']}
+                                    onChange={(e) => setNewMetadata({...newMetadata, 'vehicleSerial': e.target.value})}
+                                />
+                            </>
+                        }
+                        {newType === "id" &&
+                            <>
+                                <div style={{display: "flex", gap: 8, marginBottom: 8}}>
+                                    <input
+                                        value="Name"
+                                        readOnly
+                                    />
+                                    <input
+                                        placeholder="Field Value"
+                                        required
+                                        value={newMetadata['Name']}
+                                        onChange={(e) => setNewMetadata({...newMetadata, 'Name': e.target.value})}
+                                    />
+                                </div>
+                                {idFields.map((field, index) => (
+                                    <div key={index} style={{display: "flex", gap: 8, marginBottom: 8}}>
+                                        <input
+                                            placeholder="Field Name"
+                                            value={field.key}
+                                            onChange={(e) => handleIdFieldChange(index, "key", e.target.value)}
+                                        />
+                                        <input
+                                            placeholder="Field Value"
+                                            value={field.value}
+                                            onChange={(e) => handleIdFieldChange(index, "value", e.target.value)}
+                                        />
+                                    </div>
+                                ))}
+                            </>
+                        }
+
+                        <button onClick={createEvidence}>
+                            Create Evidence
+                        </button>
                     </section>
                 </div>
 
@@ -102,17 +308,14 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                     <EvidenceModal
                         evidence={selectedEvidence}
                         onClose={() => setSelectedEvidence(null)}
-                        onSaved={() => {
-                            apiClient(`/evidences/${selectedEvidence.id}`, {}).then((newSelectedEvidence) => {
-                                setEvidences(prev =>
-                                    prev.map(ev =>
-                                        ev.id === selectedEvidence.id ? newSelectedEvidence : ev
-                                    )
-                                )
-
-                                setSelectedEvidence(null)
-                            })
-                        }}
+                        // onSaved={(updatedEvidence) => {
+                        //     setEvidences((prev) =>
+                        //         prev.map((ev) =>
+                        //             ev.id === updatedEvidence.id ? updatedEvidence : ev
+                        //         )
+                        //     );
+                        //     setSelectedEvidence(null);
+                        // }}
                     />}
             </div>
         </div>
