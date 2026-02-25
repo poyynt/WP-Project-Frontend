@@ -61,6 +61,9 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
 
     // Load evidence and initial positions
     useEffect(() => {
+        let savedBoard: any = null;
+
+        // 1. Fetch case data
         apiClient(`/cases/${caseId}`, {})
             .then((caseData) => {
                 const evidenceData: Evidence[] = caseData["evidences"] || [];
@@ -71,17 +74,39 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
                     x: index * 250,
                     y: 0,
                 }));
+
                 setItemPositions(initialPositions);
+
+                return apiClient("/accounts/preferences/", { method: "GET" });
+            })
+            .then((prefs) => {
+                const prefKey = `detective_board_case_${caseId}`;
+                const boardPref = prefs.find((p: any) => p.key === prefKey);
+                if (boardPref?.value) {
+                    try {
+                        savedBoard = JSON.parse(boardPref.value);
+                        if (savedBoard.itemPositions) setItemPositions(savedBoard.itemPositions);
+                        if (savedBoard.connections) setConnections(savedBoard.connections);
+                    } catch (e) {
+                        console.error("Failed to parse saved board state", e);
+                    }
+                }
             })
             .catch(console.error);
     }, [caseId]);
 
     // Save board state
     const handleSave = () => {
-        console.log(JSON.stringify({
-            positions: itemPositions,
-            connections,
-        }));
+        apiClient("/accounts/preferences/", {
+            method: "PATCH",
+            data: [{key: `detective_board_case_${caseId}`, value: JSON.stringify({
+                    itemPositions: itemPositions,
+                    connections: connections,
+                })}],
+        }).catch((error) => {
+            console.error(error);
+            alert("Error saving board state.")
+        })
     };
 
     // Canvas panning
