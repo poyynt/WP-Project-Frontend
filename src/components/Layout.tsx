@@ -62,6 +62,7 @@ const Layout: React.FC = () => {
                 <Link style={linkStyle} to="/">Home</Link>
                 <Link style={linkStyle} to="/most_wanted">Most Wanted</Link>
                 <Link style={linkStyle} to="/cases">Cases</Link>
+                <Link style={linkStyle} to="/board">Detective Board</Link>
                 <Link style={linkStyle} to="/stub">Stub</Link>
             </div>
 

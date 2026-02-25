@@ -8,6 +8,7 @@ import Home from "./Home";
 import MostWanted from "./MostWanted";
 import CasesView from "./CasesView";
 import Layout from "./Layout";
+import DetectiveBoard from "./DetectiveBoard";
 
 const PrivateRoute = ({children}: { children: any }) => {
     const authState = useAuth();
@@ -29,9 +30,10 @@ const Router = () => (
                 </PrivateRoute>
             }>
                 <Route index element={<Home />} />
-                <Route path="most_wanted" element={<MostWanted />} />
-                <Route path="cases" element={<CasesView />} />
-                <Route path="stub" element={<Stub />} />
+                <Route path="/most_wanted" element={<MostWanted />} />
+                <Route path="/cases" element={<CasesView />} />
+                <Route path="/board" element={<DetectiveBoard caseId={2} />} />
+                <Route path="/stub" element={<Stub />} />
             </Route>
 
             <Route path="*" element={<h1>Page not found</h1>} />
