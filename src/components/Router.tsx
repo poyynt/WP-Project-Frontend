@@ -1,5 +1,5 @@
 import React from "react";
-import {BrowserRouter, Navigate, Route, Routes} from "react-router-dom";
+import {BrowserRouter, Navigate, Route, Routes, useParams} from "react-router-dom";
 import {useAuth} from "../authContext";
 import Login from "./Login";
 import Stub from "./Stub";
@@ -9,6 +9,7 @@ import MostWanted from "./MostWanted";
 import CasesView from "./CasesView";
 import Layout from "./Layout";
 import DetectiveBoard from "./DetectiveBoard";
+import DetectiveBoardPicker from "./DetectiveBoardPicker";
 
 const PrivateRoute = ({children}: { children: any }) => {
     const authState = useAuth();
@@ -16,6 +17,12 @@ const PrivateRoute = ({children}: { children: any }) => {
         return <Navigate to="/login"/>;
     }
     return children;
+};
+
+const DetectiveBoardWrapper = () => {
+    const { caseId } = useParams<{ caseId: string }>();
+    if (!caseId) return <DetectiveBoardPicker />;
+    return <DetectiveBoard caseId={Number(caseId)} />;
 };
 
 const Router = () => (
@@ -32,7 +39,8 @@ const Router = () => (
                 <Route index element={<Home />} />
                 <Route path="/most_wanted" element={<MostWanted />} />
                 <Route path="/cases" element={<CasesView />} />
-                <Route path="/board" element={<DetectiveBoard caseId={2} />} />
+                <Route path="/board/:caseId" element={<DetectiveBoardWrapper />} />
+                <Route path="/board" element={<DetectiveBoardWrapper />} />
                 <Route path="/stub" element={<Stub />} />
             </Route>
 

@@ -3,6 +3,7 @@ import EvidenceCard, {Evidence} from "./EvidenceCard"
 import EvidenceModal from "./EvidenceModal"
 import {Case} from "./CaseCard"
 import apiClient from "../utils/apiClient";
+import {useNavigate} from "react-router-dom";
 
 
 interface Props {
@@ -53,6 +54,7 @@ const closeButtonStyle: React.CSSProperties = {
 }
 
 const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
+    const navigate = useNavigate()
     const [selectedEvidence, setSelectedEvidence] = useState<Evidence | null>(null)
     const [newTitle, setNewTitle] = useState("");
     const [newDescription, setNewDescription] = useState("");
@@ -183,6 +185,11 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                         <p><strong>Description:</strong> {caseItem.description}</p>
                         <p><strong>Status:</strong> {caseItem.status}</p>
                         <p><strong>Created:</strong> {new Date(caseItem.created_at).toLocaleString()}</p>
+                        <button
+                            onClick={() => {
+                                navigate(`/board/${caseItem.id}`)
+                            }}
+                            >Go to detective board</button>
                     </section>
 
                     <section>
