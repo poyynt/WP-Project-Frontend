@@ -8,7 +8,8 @@ interface Props {
     caseId: number;
 }
 
-interface BoardItem extends Evidence {
+interface BoardItemPosition {
+    id: number;
     x: number;
     y: number;
 }
@@ -49,36 +50,39 @@ const itemStyle: React.CSSProperties = {
 };
 
 export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
-    const [items, setItems] = useState<BoardItem[]>([]);
+    const [items, setItems] = useState<Evidence[]>([]);
+    const [itemPositions, setItemPositions] = useState<BoardItemPosition[]>([]);
     const [connections, setConnections] = useState<Connection[]>([]);
     const [selected, setSelected] = useState<number | null>(null);
 
-    // Pan offsets
     const [offset, setOffset] = useState({ x: 0, y: 0 });
     const panRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
-
     const canvasRef = useRef<HTMLDivElement>(null);
 
+    // Load evidence and initial positions
     useEffect(() => {
         apiClient(`/cases/${caseId}`, {})
             .then((caseData) => {
-                const data = caseData["evidences"];
-                const positioned = data.map((ev: Evidence, index: number) => ({
-                    ...ev,
+                const evidenceData: Evidence[] = caseData["evidences"] || [];
+                setItems(evidenceData);
+
+                const initialPositions = evidenceData.map((ev, index) => ({
+                    id: ev.id,
                     x: index * 250,
                     y: 0,
                 }));
-                setItems(positioned);
+                setItemPositions(initialPositions);
             })
-            .catch(() => {});
+            .catch(console.error);
     }, [caseId]);
 
+    // Save board state
     const handleSave = () => {
         console.log(JSON.stringify({
-            items: items,
-            connections: connections,
+            positions: itemPositions,
+            connections,
         }));
-    }
+    };
 
     // Canvas panning
     const handlePanStart = (e: React.MouseEvent) => {
@@ -104,19 +108,19 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
         const startX = e.clientX;
         const startY = e.clientY;
 
-        const item = items.find((i) => i.id === id);
-        if (!item) return;
+        const pos = itemPositions.find((p) => p.id === id);
+        if (!pos) return;
 
-        const origX = item.x;
-        const origY = item.y;
+        const origX = pos.x;
+        const origY = pos.y;
 
         const onMove = (moveEvent: MouseEvent) => {
             const dx = moveEvent.clientX - startX;
             const dy = moveEvent.clientY - startY;
 
-            setItems((prev) =>
-                prev.map((i) =>
-                    i.id === id ? { ...i, x: origX + dx, y: origY + dy } : i
+            setItemPositions((prev) =>
+                prev.map((p) =>
+                    p.id === id ? { ...p, x: origX + dx, y: origY + dy } : p
                 )
             );
         };
@@ -131,9 +135,9 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
     };
 
     const getCenter = (id: number) => {
-        const item = items.find((i) => i.id === id);
-        if (!item) return { x: 0, y: 0 };
-        return { x: item.x + 110, y: item.y + 60 };
+        const pos = itemPositions.find((p) => p.id === id);
+        if (!pos) return { x: 0, y: 0 };
+        return { x: pos.x + 110, y: pos.y + 60 };
     };
 
     const renderContent = (ev: Evidence) => {
@@ -154,9 +158,7 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
             return (
                 <>
                     {Object.entries(ev.metadata || {}).map(([k, v]) => (
-                        <div key={k}>
-                            <strong>{k}:</strong> {String(v)}
-                        </div>
+                        <div key={k}><strong>{k}:</strong> {String(v)}</div>
                     ))}
                 </>
             );
@@ -225,7 +227,6 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
                 onMouseMove={handlePanMove}
                 onMouseUp={handlePanEnd}
                 onMouseLeave={handlePanEnd}
-                data-type="board-canvas"
             >
                 <div
                     ref={canvasRef}
@@ -233,56 +234,78 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
                         ...canvasStyle,
                         transform: `translate(${offset.x}px, ${offset.y}px)`,
                     }}
-                    data-type="board-canvas"
                 >
                     <svg width="100%" height="100%" style={{ position: "absolute", top: 0 }}>
                         {connections.map((conn) => {
                             const from = getCenter(conn.from);
                             const to = getCenter(conn.to);
+
                             return (
-                                <line
-                                    key={conn.id}
-                                    x1={from.x}
-                                    y1={from.y}
-                                    x2={to.x}
-                                    y2={to.y}
-                                    stroke="red"
-                                    strokeWidth={2}
-                                    style={{ cursor: "pointer" }}
-                                    onClick={() => setConnections((prev) => prev.filter(c => c.id !== conn.id))}
-                                />
+                                <g key={conn.id} style={{ cursor: "pointer" }} onClick={() => setConnections(prev => prev.filter(c => c.id !== conn.id))}>
+                                    {/* Invisible hit area for easier clicking */}
+                                    <line
+                                        x1={from.x}
+                                        y1={from.y}
+                                        x2={to.x}
+                                        y2={to.y}
+                                        stroke="transparent"
+                                        strokeWidth={12}  // large hit area
+                                    />
+                                    {/* Visible line */}
+                                    <line
+                                        x1={from.x}
+                                        y1={from.y}
+                                        x2={to.x}
+                                        y2={to.y}
+                                        stroke="red"
+                                        strokeWidth={2}
+                                    />
+                                </g>
                             );
                         })}
                     </svg>
 
-                    {items.map((item) => (
-                        <div
-                            key={item.id}
-                            data-type="board-item"
-                            style={{
-                                ...itemStyle,
-                                left: item.x,
-                                top: item.y,
-                                border: selected === item.id ? "2px solid red" : "1px solid #ccc",
-                            }}
-                            onMouseDown={(e) => handleItemDragStart(item.id, e)}
-                            onClick={(e) => {
-                                e.stopPropagation();
-                                if (!selected) setSelected(item.id);
-                                else if (selected !== item.id) {
-                                    setConnections(prev => [
-                                        ...prev,
-                                        { id: crypto.randomUUID(), from: selected, to: item.id }
-                                    ]);
-                                    setSelected(null);
-                                }
-                            }}
-                        >
-                            <strong>{item.title}</strong>
-                            <div style={{ fontSize: 12, marginBottom: 6 }}>Type: {item.type}</div>
-                            {renderContent(item)}
-                        </div>
-                    ))}
+                    {items.map((item) => {
+                        const pos = itemPositions.find(p => p.id === item.id) || { x: 0, y: 0 };
+                        return (
+                            <div
+                                key={item.id}
+                                data-type="board-item"
+                                style={{
+                                    ...itemStyle,
+                                    left: pos.x,
+                                    top: pos.y,
+                                    border: selected === item.id ? "2px solid red" : "1px solid #ccc",
+                                }}
+                                onMouseDown={(e) => handleItemDragStart(item.id, e)}
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    if (!selected) setSelected(item.id);
+                                    else if (selected !== item.id) {
+                                        const exists = connections.some(
+                                            (c) =>
+                                                (c.from === selected && c.to === item.id) ||
+                                                (c.from === item.id && c.to === selected)
+                                        );
+                                        if (!exists) {
+                                            setConnections(prev => [
+                                                ...prev,
+                                                {id: crypto.randomUUID(), from: selected, to: item.id}
+                                            ]);
+                                        }
+                                        setSelected(null);
+                                    }
+                                    else {
+                                        setSelected(null);
+                                    }
+                                }}
+                            >
+                                <strong>{item.title}</strong>
+                                <div style={{ fontSize: 12, marginBottom: 6 }}>Type: {item.type}</div>
+                                {renderContent(item)}
+                            </div>
+                        );
+                    })}
                 </div>
             </div>
         </>
