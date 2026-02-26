@@ -1,85 +1,109 @@
-import React from "react";
-import {Link, Outlet, useNavigate} from "react-router-dom";
-import {useAuth} from "../authContext";
+import React, {useEffect} from "react";
+import { Link, Outlet, useNavigate } from "react-router-dom";
+import { useAuth } from "../authContext";
+import { MENU_ITEMS, ROLE_MENU_MAPPING } from "../utils/roleMapping";
+import apiClient from "../utils/apiClient";
 
-const sidebarStyle: React.CSSProperties = {
-    width: 200,
-    backgroundColor: "#222",
-    color: "#fff",
-    height: "100vh",
-    padding: "16px",
-    boxSizing: "border-box",
-    display: "flex",
-    flexDirection: "column",
-};
-
-const linkStyle: React.CSSProperties = {
-    color: "#fff",
-    textDecoration: "none",
-    marginBottom: 12,
-};
-
-const activeLinkStyle: React.CSSProperties = {
-    fontWeight: "bold",
-    textDecoration: "underline",
-};
-
-const topbarStyle: React.CSSProperties = {
-    height: 60,
-    backgroundColor: "#444",
-    color: "#fff",
-    display: "flex",
-    justifyContent: "flex-end",
-    alignItems: "center",
-    padding: "0 24px",
-    boxSizing: "border-box",
-};
-
-const contentStyle: React.CSSProperties = {
-    padding: 24,
-    flex: 1,
-    overflowY: "auto",
-};
-
-const containerStyle: React.CSSProperties = {
-    display: "flex",
-    height: "100vh",
-};
+interface Role {
+    id: number;
+    name: string;
+}
 
 const Layout: React.FC = () => {
     const auth = useAuth();
     const navigate = useNavigate();
+    const [allowedMenuKeys, setAllowedMenuKeys] = React.useState<string[]>([]);
 
     const handleLogout = () => {
         auth.logout();
         navigate("/login");
     };
 
+    useEffect(() => {
+        const fetchData = async () => {
+            const userData = await apiClient("/accounts/profile/", {});
+            const userRoles = userData.roles;
+
+            const allowedMenuKeysSet = new Set<string>();
+
+            userRoles.forEach((role: Role) => {
+                const allowed = ROLE_MENU_MAPPING[role.name];
+                if (allowed) {
+                    allowed.forEach((key) => allowedMenuKeysSet.add(key));
+                }
+            });
+            const allowedMenuKeysArray = Array.from(allowedMenuKeysSet);
+            allowedMenuKeysArray.sort((a, b) => {
+                const ma = MENU_ITEMS[a]
+                const mb = MENU_ITEMS[b]
+                return (ma.order - mb.order);
+            })
+            setAllowedMenuKeys(allowedMenuKeysArray);
+        }
+        fetchData();
+    }, [auth]);
+
+
+
     return (
-        <div style={containerStyle}>
-            <div style={sidebarStyle}>
+        <div style={{ display: "flex", height: "100vh" }}>
+            <div
+                style={{
+                    width: 200,
+                    backgroundColor: "#222",
+                    color: "#fff",
+                    height: "100vh",
+                    padding: "16px",
+                    boxSizing: "border-box",
+                    display: "flex",
+                    flexDirection: "column",
+                }}
+            >
                 <h2>Menu</h2>
-                <Link style={linkStyle} to="/">Home</Link>
-                <Link style={linkStyle} to="/most_wanted">Most Wanted</Link>
-                <Link style={linkStyle} to="/cases">Cases</Link>
-                <Link style={linkStyle} to="/board">Detective Board</Link>
-                <Link style={linkStyle} to="/admin">Admin Panel</Link>
-                <Link style={linkStyle} to="/stub">Stub</Link>
+
+                {[...allowedMenuKeys].map((key) => {
+                    const item = MENU_ITEMS[key];
+                    if (!item) return null;
+
+                    return (
+                        <Link
+                            key={key}
+                            style={{
+                                color: "#fff",
+                                textDecoration: "none",
+                                marginBottom: 12,
+                            }}
+                            to={item.path}
+                        >
+                            {item.label}
+                        </Link>
+                    );
+                })}
             </div>
 
-            <div style={{flex: 1, display: "flex", flexDirection: "column"}}>
-                <div style={topbarStyle}>
+            <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                <div
+                    style={{
+                        height: 60,
+                        backgroundColor: "#444",
+                        color: "#fff",
+                        display: "flex",
+                        justifyContent: "flex-end",
+                        alignItems: "center",
+                        padding: "0 24px",
+                        boxSizing: "border-box",
+                    }}
+                >
                     {auth.token ? (
-                        <>
-                            {/*<span style={{marginRight: 16}}>Hi, {auth.user?.first_name}</span>*/}
-                            <button onClick={handleLogout}>Logout</button>
-                        </>
+                        <button onClick={handleLogout}>Logout</button>
                     ) : (
-                        <Link to="/login" style={{color: "#fff"}}>Login</Link>
+                        <Link to="/login" style={{ color: "#fff" }}>
+                            Login
+                        </Link>
                     )}
                 </div>
 
-                <div style={contentStyle}>
+                <div style={{ padding: 24, flex: 1, overflowY: "auto" }}>
                     <Outlet />
                 </div>
             </div>
