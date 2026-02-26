@@ -3,9 +3,7 @@ import EvidenceCard, {Evidence} from "./EvidenceCard"
 import EvidenceModal from "./EvidenceModal"
 import {Case} from "./CaseCard"
 import apiClient from "../utils/apiClient";
-import {useNavigate} from "react-router-dom";
 import {localize} from "../utils/locale";
-
 
 interface Props {
     caseItem: Case | null
@@ -56,7 +54,6 @@ const closeButtonStyle: React.CSSProperties = {
 }
 
 const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
-    const navigate = useNavigate()
     const [selectedEvidence, setSelectedEvidence] = useState<Evidence | null>(null)
     const [newTitle, setNewTitle] = useState("");
     const [newDescription, setNewDescription] = useState("");
@@ -69,7 +66,7 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
     const [failMessage, setFailMessage] = useState("")
     const [workflowMessage, setWorkflowMessage] = useState<string | null>(null)
     const [loadingWorkflow, setLoadingWorkflow] = useState(false)
-
+    const [showCreateEvidence, setShowCreateEvidence] = useState(false)
 
     useEffect(() => {
         if (caseItem) {
@@ -112,9 +109,22 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
                 }
             }
 
+            const checkShowCreateEvidence = async () => {
+                const userData = await apiClient("/accounts/profile/", {});
+                const userRoles = userData.roles;
+
+                const userRoleNames = userRoles.map((userRole: { name: string }) => userRole.name);
+                const show = userRoleNames.some((role: string) => role !== "base" && role !== "complainant")
+                setShowCreateEvidence(show)
+
+            }
+
             loadEvidences();
             if (showWorkflow && caseItem.status !== "open") {
                 checkWorkflow();
+            }
+            if (caseItem.status !== "closed") {
+                checkShowCreateEvidence()
             }
         }
     }, [caseItem, showWorkflow]);
@@ -151,7 +161,6 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
 
     const handleStartWorkflow = async () => {
         if (!caseItem) return
-
 
         try {
             await apiClient(`/cases/${caseItem.id}/workflow`, {
@@ -269,17 +278,10 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
                         <p><strong>توضیحات:</strong> {caseItem.description}</p>
                         <p><strong>وضعیت:</strong> {localize(caseItem.status)}</p>
                         <p><strong>تاریخ ایجاد:</strong> {new Date(caseItem.created_at).toLocaleString()}</p>
-                        {/*<button*/}
-                        {/*    onClick={() => {*/}
-                        {/*        navigate(`/board/${caseItem.id}`)*/}
-                        {/*    }}*/}
-                        {/*>Go to detective board*/}
-                        {/*</button>*/}
                     </section>
 
                     <section>
                         <h3>مدارک و شواهد</h3>
-
 
                         {evidences.map((ev) => (
                             <EvidenceCard
@@ -304,7 +306,8 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
                                         color: "white",
                                         border: "none",
                                         padding: "8px 16px",
-                                        cursor: "pointer"
+                                        cursor: "pointer",
+                                        borderRadius: 4
                                     }}
                                 >
                                     شروع گردش کار
@@ -344,7 +347,8 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
                                             color: "white",
                                             border: "none",
                                             padding: "8px 16px",
-                                            cursor: "pointer"
+                                            cursor: "pointer",
+                                            borderRadius: 4
                                         }}
                                     >
                                         تایید
@@ -358,7 +362,8 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
                                             color: "white",
                                             border: "none",
                                             padding: "8px 16px",
-                                            cursor: "pointer"
+                                            cursor: "pointer",
+                                            borderRadius: 4
                                         }}
                                     >
                                         رد
@@ -369,131 +374,239 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
                                     placeholder="پیام در صورت رد کردن"
                                     value={failMessage}
                                     onChange={(e) => setFailMessage(e.target.value)}
-                                    style={{width: "100%", minHeight: 80}}
+                                    style={{
+                                        width: "100%",
+                                        minHeight: 80,
+                                        padding: "8px",
+                                        borderRadius: 4,
+                                        border: "1px solid #ddd"
+                                    }}
                                 />
                             </section>
                         )}
+                        {showCreateEvidence && <>
+                            <h3 style={{marginTop: 32}}>ثبت شواهد جدید</h3>
 
-                        <h3 style={{marginTop: 32}}>ثبت شواهد جدید</h3>
+                            <div style={{marginBottom: 16}}>
+                                <input
+                                    placeholder="عنوان"
+                                    value={newTitle}
+                                    required
+                                    onChange={(e) => setNewTitle(e.target.value)}
+                                    style={{
+                                        width: "100%",
+                                        padding: "8px",
+                                        marginBottom: "8px",
+                                        borderRadius: 4,
+                                        border: "1px solid #ddd"
+                                    }}
+                                />
+                            </div>
 
-                        <input
-                            placeholder="عنوان"
-                            value={newTitle}
-                            required
-                            onChange={(e) => setNewTitle(e.target.value)}
-                        />
-
-                        <textarea
-                            placeholder="توضیحات"
-                            value={newDescription}
-                            required
-                            onChange={(e) => setNewDescription(e.target.value)}
-                        />
-
-                        <select
-                            value={newType}
-                            required
-                            onChange={(e) => setNewType(e.target.value)}
-                        >
-                            <option value="testimony">{localize("testimony")}</option>
-                            <option value="medical">{localize("medical")}</option>
-                            <option value="vehicle">{localize("vehicle")}</option>
-                            <option value="id">{localize("id")}</option>
-                            <option value="other">{localize("other")}</option>
-                        </select>
-                        {newType === "testimony" &&
-                            <input
-                                type="file"
-                                multiple
-                                accept="audio/*,video/*,image/*"
-                                onChange={(e) => setNewFiles(e.target.files)}
-                            />
-                        }
-                        {newType === "medical" &&
-                            <input
-                                type="file"
-                                multiple
+                            <div style={{marginBottom: 16}}>
+                            <textarea
+                                placeholder="توضیحات"
+                                value={newDescription}
                                 required
-                                accept="image/*"
-                                onChange={(e) => setNewFiles(e.target.files)}
+                                onChange={(e) => setNewDescription(e.target.value)}
+                                style={{
+                                    width: "100%",
+                                    padding: "8px",
+                                    marginBottom: "8px",
+                                    borderRadius: 4,
+                                    border: "1px solid #ddd"
+                                }}
                             />
-                        }
-                        {newType === "vehicle" &&
-                            <>
-                                <input
-                                    placeholder="مدل"
-                                    required
-                                    value={newMetadata['vehicleModel']}
-                                    onChange={(e) => setNewMetadata({...newMetadata, 'vehicleModel': e.target.value})}
-                                />
-                                <input
-                                    placeholder="رنگ"
-                                    required
-                                    value={newMetadata['vehicleColor']}
-                                    onChange={(e) => setNewMetadata({...newMetadata, 'vehicleColor': e.target.value})}
-                                />
-                                <input
-                                    placeholder="شماره پلاک"
-                                    value={newMetadata['vehiclePlate']}
-                                    onChange={(e) => setNewMetadata({...newMetadata, 'vehiclePlate': e.target.value})}
-                                />
-                                <input
-                                    placeholder="شماره سریال"
-                                    value={newMetadata['vehicleSerial']}
-                                    onChange={(e) => setNewMetadata({...newMetadata, 'vehicleSerial': e.target.value})}
-                                />
-                            </>
-                        }
-                        {newType === "id" &&
-                            <>
-                                <div style={{display: "flex", gap: 8, marginBottom: 8}}>
-                                    <input
-                                        value="نام"
-                                        readOnly
-                                    />
-                                    <input
-                                        placeholder="نام کامل صاحب مدرک"
-                                        required
-                                        value={newMetadata['Name']}
-                                        onChange={(e) => setNewMetadata({...newMetadata, 'Name': e.target.value})}
-                                    />
-                                </div>
-                                {idFields.map((field, index) => (
-                                    <div key={index} style={{display: "flex", gap: 8, marginBottom: 8}}>
-                                        <input
-                                            placeholder="نام مشخصه"
-                                            value={field.key}
-                                            onChange={(e) => handleIdFieldChange(index, "key", e.target.value)}
-                                        />
-                                        <input
-                                            placeholder="مقدار مشخصه"
-                                            value={field.value}
-                                            onChange={(e) => handleIdFieldChange(index, "value", e.target.value)}
-                                        />
-                                    </div>
-                                ))}
-                            </>
-                        }
+                            </div>
 
-                        <button onClick={createEvidence}>
-                            ثبت شواهد
-                        </button>
+                            <div style={{marginBottom: 16}}>
+                                <select
+                                    value={newType}
+                                    required
+                                    onChange={(e) => setNewType(e.target.value)}
+                                    style={{
+                                        width: "100%",
+                                        padding: "8px",
+                                        marginBottom: "8px",
+                                        borderRadius: 4,
+                                        border: "1px solid #ddd"
+                                    }}
+                                >
+                                    <option value="testimony">{localize("testimony")}</option>
+                                    <option value="medical">{localize("medical")}</option>
+                                    <option value="vehicle">{localize("vehicle")}</option>
+                                    <option value="id">{localize("id")}</option>
+                                    <option value="other">{localize("other")}</option>
+                                </select>
+                            </div>
+
+                {newType === "testimony" &&
+                    <input
+                        type="file"
+                        multiple
+                        accept="audio/*,video/*,image/*"
+                        onChange={(e) => setNewFiles(e.target.files)}
+                        style={{
+                            width: "100%",
+                            padding: "8px",
+                            marginBottom: "8px",
+                            borderRadius: 4,
+                            border: "1px solid #ddd"
+                        }}
+                    />
+                }
+                {newType === "medical" &&
+                    <input
+                        type="file"
+                        multiple
+                        required
+                        accept="image/*"
+                        onChange={(e) => setNewFiles(e.target.files)}
+                        style={{
+                            width: "100%",
+                            padding: "8px",
+                            marginBottom: "8px",
+                            borderRadius: 4,
+                            border: "1px solid #ddd"
+                        }}
+                    />
+                }
+                {newType === "vehicle" &&
+                    <>
+                        <input
+                            placeholder="مدل"
+                            required
+                            value={newMetadata['vehicleModel']}
+                            onChange={(e) => setNewMetadata({...newMetadata, 'vehicleModel': e.target.value})}
+                            style={{
+                                width: "100%",
+                                padding: "8px",
+                                marginBottom: "8px",
+                                borderRadius: 4,
+                                border: "1px solid #ddd"
+                            }}
+                        />
+                        <input
+                            placeholder="رنگ"
+                            required
+                            value={newMetadata['vehicleColor']}
+                            onChange={(e) => setNewMetadata({...newMetadata, 'vehicleColor': e.target.value})}
+                            style={{
+                                width: "100%",
+                                padding: "8px",
+                                marginBottom: "8px",
+                                borderRadius: 4,
+                                border: "1px solid #ddd"
+                            }}
+                        />
+                        <input
+                            placeholder="شماره پلاک"
+                            value={newMetadata['vehiclePlate']}
+                            onChange={(e) => setNewMetadata({...newMetadata, 'vehiclePlate': e.target.value})}
+                            style={{
+                                width: "100%",
+                                padding: "8px",
+                                marginBottom: "8px",
+                                borderRadius: 4,
+                                border: "1px solid #ddd"
+                            }}
+                        />
+                        <input
+                            placeholder="شماره سریال"
+                            value={newMetadata['vehicleSerial']}
+                            onChange={(e) => setNewMetadata({...newMetadata, 'vehicleSerial': e.target.value})}
+                            style={{
+                                width: "100%",
+                                padding: "8px",
+                                marginBottom: "8px",
+                                borderRadius: 4,
+                                border: "1px solid #ddd"
+                            }}
+                        />
+                    </>
+                }
+                {newType === "id" &&
+                    <>
+                        <div style={{display: "flex", gap: 8, marginBottom: 8}}>
+                            <input
+                                value="نام"
+                                readOnly
+                                style={{
+                                    width: "25%",
+                                    padding: "8px",
+                                    borderRadius: 4,
+                                    border: "1px solid #ddd"
+                                }}
+                            />
+                            <input
+                                placeholder="نام کامل صاحب مدرک"
+                                required
+                                value={newMetadata['Name']}
+                                onChange={(e) => setNewMetadata({...newMetadata, 'Name': e.target.value})}
+                                style={{
+                                    width: "75%",
+                                    padding: "8px",
+                                    marginBottom: "8px",
+                                    borderRadius: 4,
+                                    border: "1px solid #ddd"
+                                }}
+                            />
+                        </div>
+                        {idFields.map((field, index) => (
+                            <div key={index} style={{display: "flex", gap: 8, marginBottom: 8}}>
+                                <input
+                                    placeholder="نام مشخصه"
+                                    value={field.key}
+                                    onChange={(e) => handleIdFieldChange(index, "key", e.target.value)}
+                                    style={{
+                                        width: "40%",
+                                        padding: "8px",
+                                        borderRadius: 4,
+                                        border: "1px solid #ddd"
+                                    }}
+                                />
+                                <input
+                                    placeholder="مقدار مشخصه"
+                                    value={field.value}
+                                    onChange={(e) => handleIdFieldChange(index, "value", e.target.value)}
+                                    style={{
+                                        width: "40%",
+                                        padding: "8px",
+                                        borderRadius: 4,
+                                        border: "1px solid #ddd"
+                                    }}
+                                />
+                            </div>
+                        ))}
+                    </>
+                }
+
+                            <button
+                                onClick={createEvidence}
+                                style={{
+                                    backgroundColor: "#3498db",
+                                    color: "white",
+                                    border: "none",
+                                    padding: "8px 16px",
+                                    cursor: "pointer",
+                                    borderRadius: 4,
+                                    marginTop: 16
+                                }}
+                            >
+                                ثبت شواهد
+                            </button>
+                        </>
+                        }
                     </section>
                 </div>
 
-                {selectedEvidence &&
+                {
+                    selectedEvidence &&
                     <EvidenceModal
                         evidence={selectedEvidence}
                         onClose={() => setSelectedEvidence(null)}
-                        // onSaved={(updatedEvidence) => {
-                        //     setEvidences((prev) =>
-                        //         prev.map((ev) =>
-                        //             ev.id === updatedEvidence.id ? updatedEvidence : ev
-                        //         )
-                        //     );
-                        //     setSelectedEvidence(null);
-                        // }}
-                    />}
+                    />
+                }
             </div>
         </div>
     )

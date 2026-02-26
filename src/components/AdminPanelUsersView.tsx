@@ -15,6 +15,7 @@ interface User {
     national_id: string;
     email: string;
     roles: Role[];
+    reporting_to: number;
 }
 
 const tableStyle: React.CSSProperties = {
@@ -65,6 +66,7 @@ const AdminPanelUsersView: React.FC = () => {
                     <th style={thtdStyle}>نام</th>
                     <th style={thtdStyle}>پست الکترونیک</th>
                     <th style={thtdStyle}>نقش‌ها</th>
+                    <th style={thtdStyle}>شناسه کاربر مافوق</th>
                     <th style={thtdStyle}>عملیات</th>
                 </tr>
                 </thead>
@@ -80,9 +82,10 @@ const AdminPanelUsersView: React.FC = () => {
                         <td style={thtdStyle}>
                             {user.roles.map((r) => r.name).join(", ")}
                         </td>
+                        <td style={thtdStyle}>{user.reporting_to}</td>
                         <td style={thtdStyle}>
                             <button onClick={() => setSelectedUser(user)}>
-                                ویرایش نقش‌ها
+                                ویرایش
                             </button>
                         </td>
                     </tr>
