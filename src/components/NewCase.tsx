@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import apiClient from "../utils/apiClient";
-import { useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router";
 
 const NewCase: React.FC = () => {
     const navigate = useNavigate();

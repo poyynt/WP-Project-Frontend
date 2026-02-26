@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Link, Outlet, useNavigate } from "react-router-dom";
+import { Link, Outlet, useNavigate } from "react-router";
 import { useAuth } from "../authContext";
 import { MENU_ITEMS, ROLE_MENU_MAPPING } from "../utils/roleMapping";
 import apiClient from "../utils/apiClient";

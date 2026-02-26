@@ -1,5 +1,5 @@
 import React from "react";
-import {BrowserRouter, Navigate, Route, Routes, useNavigate, useParams} from "react-router-dom";
+import {BrowserRouter, Navigate, Route, Routes, useNavigate, useParams} from "react-router";
 import {useAuth} from "../authContext";
 import Login from "./Login";
 import Stub from "./Stub";
