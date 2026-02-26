@@ -10,6 +10,8 @@ interface User {
     id: number;
     first_name: string;
     last_name: string;
+    username: string;
+    national_id: string;
 }
 
 interface Props {
@@ -84,7 +86,7 @@ const AdminPanelUserModal: React.FC<Props> = ({user, onClose}) => {
             onClose();
         } catch (err) {
             console.error("Failed to update roles", err);
-            alert("Failed to update roles.");
+            alert("خطا در تغییر نقش‌های کاربر: " + err);
         } finally {
             setSaving(false);
         }
@@ -93,7 +95,7 @@ const AdminPanelUserModal: React.FC<Props> = ({user, onClose}) => {
     if (loading) {
         return (
             <div style={modalBackdrop}>
-                <div style={modalStyle}>Loading...</div>
+                <div style={modalStyle}>در حال بارگذاری...</div>
             </div>
         );
     }
@@ -101,18 +103,24 @@ const AdminPanelUserModal: React.FC<Props> = ({user, onClose}) => {
     return (
         <div style={modalBackdrop} onClick={onClose}>
             <div style={modalStyle} onClick={(e) => e.stopPropagation()}>
-                <h2>User Details</h2>
+                <h2>اطلاعات کاربر</h2>
 
                 <div style={{marginBottom: 12}}>
-                    <strong>ID:</strong> {user.id}
+                    <strong>شناسه:</strong> {user.id}
                 </div>
 
                 <div style={{marginBottom: 12}}>
-                    <strong>Name:</strong> {user.first_name} {user.last_name}
+                    <strong>نام و نام خانوادگی:</strong> {user.first_name} {user.last_name}
+                </div>
+                <div style={{marginBottom: 12}}>
+                    <strong>نام کاربری:</strong> {user.username}
+                </div>
+                <div style={{marginBottom: 12}}>
+                    <strong>کد ملی:</strong> {user.national_id}
                 </div>
 
                 <div style={{marginBottom: 12}}>
-                    <strong>Roles:</strong>
+                    <strong>نقش‌ها:</strong>
                     <div style={{marginTop: 8}}>
                         {allRoles.map((role) => (
                             <label
@@ -136,11 +144,11 @@ const AdminPanelUserModal: React.FC<Props> = ({user, onClose}) => {
                         style={{marginRight: 8}}
                         disabled={saving}
                     >
-                        Cancel
+                        لغو
                     </button>
 
                     <button onClick={handleSave} disabled={saving}>
-                        {saving ? "Saving..." : "Save"}
+                        {saving ? "در حال ذخیره..." : "ذخیره"}
                     </button>
                 </div>
             </div>

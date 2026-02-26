@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, {useEffect, useState} from "react";
 import apiClient from "../utils/apiClient";
 import AdminPanelUserModal from "./AdminPanelUserModal";
 
@@ -12,15 +12,9 @@ interface User {
     username: string;
     first_name: string;
     last_name: string;
+    national_id: string;
     email: string;
     roles: Role[];
-}
-
-interface PaginatedResponse {
-    count: number;
-    next: string | null;
-    previous: string | null;
-    results: User[];
 }
 
 const tableStyle: React.CSSProperties = {
@@ -42,12 +36,12 @@ const AdminPanelUsersView: React.FC = () => {
     const fetchUsers = async (url: string = "/accounts/users/") => {
         setLoading(true);
         try {
-            const data: User[] = await apiClient(url, { method: "GET" });
+            const data: User[] = await apiClient(url, {method: "GET"});
 
             setUsers(data);
         } catch (err) {
             console.error(err);
-            alert("Error loading users.")
+            alert(" خطا در بارگذاری کاربران:" + err);
         } finally {
             setLoading(false);
         }
@@ -57,21 +51,21 @@ const AdminPanelUsersView: React.FC = () => {
         fetchUsers();
     }, []);
 
-    if (loading) return <div>Loading users...</div>;
+    if (loading) return <div>در حال بارگذاری...</div>;
 
     return (
         <div>
-            <h1>Admin Panel – Users</h1>
+            <h1>ادمین - کاربران</h1>
 
             <table style={tableStyle}>
                 <thead>
                 <tr>
-                    <th style={thtdStyle}>ID</th>
-                    <th style={thtdStyle}>Username</th>
-                    <th style={thtdStyle}>Name</th>
-                    <th style={thtdStyle}>Email</th>
-                    <th style={thtdStyle}>Roles</th>
-                    <th style={thtdStyle}>Actions</th>
+                    <th style={thtdStyle}>شناسه</th>
+                    <th style={thtdStyle}>نام کاربری</th>
+                    <th style={thtdStyle}>نام</th>
+                    <th style={thtdStyle}>پست الکترونیک</th>
+                    <th style={thtdStyle}>نقش‌ها</th>
+                    <th style={thtdStyle}>عملیات</th>
                 </tr>
                 </thead>
                 <tbody>
@@ -88,7 +82,7 @@ const AdminPanelUsersView: React.FC = () => {
                         </td>
                         <td style={thtdStyle}>
                             <button onClick={() => setSelectedUser(user)}>
-                                Edit Roles
+                                ویرایش نقش‌ها
                             </button>
                         </td>
                     </tr>

@@ -4,6 +4,7 @@ import EvidenceModal from "./EvidenceModal"
 import {Case} from "./CaseCard"
 import apiClient from "../utils/apiClient";
 import {useNavigate} from "react-router-dom";
+import {localize} from "../utils/locale";
 
 
 interface Props {
@@ -105,12 +106,10 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
             const updated = [...prev];
             updated[index] = {...updated[index], [field]: value};
 
-            // 1️⃣ Remove completely empty rows
             const cleaned = updated.filter(
                 (f) => f.key.trim() !== "" || f.value.trim() !== ""
             );
 
-            // 2️⃣ Always add exactly ONE blank row at the end
             return [...cleaned, {key: "", value: ""}];
         });
     };
@@ -126,8 +125,8 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
 
         let metadataToSend = {...newMetadata};
         if (newType === "id") {
-            if (!newMetadata['Name']) {
-                alert("The full name of the card holder must be recorded")
+            if (!newMetadata['نام']) {
+                alert("نام کامل صاحب مدرک باید ثبت شود.")
                 return
             }
             const filtered = idFields.filter(
@@ -142,18 +141,18 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
         formData.append("metadata", JSON.stringify(metadataToSend));
 
         if (newType === "medical" && !newFiles?.length) {
-            alert("At least one image is required for medical evidence")
+            alert("حداقل یک عکس باید برای مدارک پزشکی ثبت شود.")
             return
         }
 
         if (newType === "vehicle") {
             if ((newMetadata["vehiclePlate"] && newMetadata["vehicleSerial"]) ||
                 (!newMetadata["vehiclePlate"] && !newMetadata["vehicleSerial"])) {
-                alert("Exactly one of vehicle plate and serial must be set")
+                alert("دقیقا یکی از شماره پلاک و شماره سریال وسیله نقلیه باید ثبت شود.")
                 return
             }
             if (!newMetadata["vehicleModel"] || !newMetadata["vehicleColor"]) {
-                alert("Vehicle data is incomplete")
+                alert("مدل و رنگ وسیله نقلیه باید ثبت شود.")
                 return
             }
         }
@@ -181,7 +180,7 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
             setIdFields([{key: "", value: ""}]);
         } catch (err) {
             console.error(err);
-            alert("Failed to create evidence");
+            alert("خطا در ایجاد مدرک: " + err);
         }
     };
 
@@ -191,26 +190,26 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                 <div style={headerStyle}>
                     <h2 style={{margin: 0}}>{caseItem.title}</h2>
                     <button onClick={onClose} style={closeButtonStyle}>
-                        ✕
+                        بستن
                     </button>
                 </div>
 
                 <div style={bodyStyle}>
                     <section style={{marginBottom: 32}}>
-                        <h3>Case Details</h3>
-                        <p><strong>Description:</strong> {caseItem.description}</p>
-                        <p><strong>Status:</strong> {caseItem.status}</p>
-                        <p><strong>Created:</strong> {new Date(caseItem.created_at).toLocaleString()}</p>
-                        <button
-                            onClick={() => {
-                                navigate(`/board/${caseItem.id}`)
-                            }}
-                        >Go to detective board
-                        </button>
+                        <h3>اطلاعات پرونده</h3>
+                        <p><strong>توضیحات:</strong> {caseItem.description}</p>
+                        <p><strong>وضعیت:</strong> {localize(caseItem.status)}</p>
+                        <p><strong>تاریخ ایجاد:</strong> {new Date(caseItem.created_at).toLocaleString()}</p>
+                        {/*<button*/}
+                        {/*    onClick={() => {*/}
+                        {/*        navigate(`/board/${caseItem.id}`)*/}
+                        {/*    }}*/}
+                        {/*>Go to detective board*/}
+                        {/*</button>*/}
                     </section>
 
                     <section>
-                        <h3>Evidences</h3>
+                        <h3>مدارک و شواهد</h3>
 
 
                         {evidences.map((ev) => (
@@ -221,17 +220,17 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                             />
                         ))}
 
-                        <h3 style={{marginTop: 32}}>Add New Evidence</h3>
+                        <h3 style={{marginTop: 32}}>ثبت شواهد جدید</h3>
 
                         <input
-                            placeholder="Title"
+                            placeholder="عنوان"
                             value={newTitle}
                             required
                             onChange={(e) => setNewTitle(e.target.value)}
                         />
 
                         <textarea
-                            placeholder="Description"
+                            placeholder="توضیحات"
                             value={newDescription}
                             required
                             onChange={(e) => setNewDescription(e.target.value)}
@@ -242,11 +241,11 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                             required
                             onChange={(e) => setNewType(e.target.value)}
                         >
-                            <option value="testimony">Testimony</option>
-                            <option value="medical">Medical</option>
-                            <option value="vehicle">Vehicle</option>
-                            <option value="id">ID Document</option>
-                            <option value="other">Other</option>
+                            <option value="testimony">{localize("testimony")}</option>
+                            <option value="medical">{localize("medical")}</option>
+                            <option value="vehicle">{localize("vehicle")}</option>
+                            <option value="id">{localize("id")}</option>
+                            <option value="other">{localize("other")}</option>
                         </select>
                         {newType === "testimony" &&
                             <input
@@ -268,24 +267,24 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                         {newType === "vehicle" &&
                             <>
                                 <input
-                                    placeholder="Model"
+                                    placeholder="مدل"
                                     required
                                     value={newMetadata['vehicleModel']}
                                     onChange={(e) => setNewMetadata({...newMetadata, 'vehicleModel': e.target.value})}
                                 />
                                 <input
-                                    placeholder="Color"
+                                    placeholder="رنگ"
                                     required
                                     value={newMetadata['vehicleColor']}
                                     onChange={(e) => setNewMetadata({...newMetadata, 'vehicleColor': e.target.value})}
                                 />
                                 <input
-                                    placeholder="Plate"
+                                    placeholder="شماره پلاک"
                                     value={newMetadata['vehiclePlate']}
                                     onChange={(e) => setNewMetadata({...newMetadata, 'vehiclePlate': e.target.value})}
                                 />
                                 <input
-                                    placeholder="Serial"
+                                    placeholder="شماره سریال"
                                     value={newMetadata['vehicleSerial']}
                                     onChange={(e) => setNewMetadata({...newMetadata, 'vehicleSerial': e.target.value})}
                                 />
@@ -295,11 +294,11 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                             <>
                                 <div style={{display: "flex", gap: 8, marginBottom: 8}}>
                                     <input
-                                        value="Name"
+                                        value="نام"
                                         readOnly
                                     />
                                     <input
-                                        placeholder="Field Value"
+                                        placeholder="نام کامل صاحب مدرک"
                                         required
                                         value={newMetadata['Name']}
                                         onChange={(e) => setNewMetadata({...newMetadata, 'Name': e.target.value})}
@@ -308,12 +307,12 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                                 {idFields.map((field, index) => (
                                     <div key={index} style={{display: "flex", gap: 8, marginBottom: 8}}>
                                         <input
-                                            placeholder="Field Name"
+                                            placeholder="نام مشخصه"
                                             value={field.key}
                                             onChange={(e) => handleIdFieldChange(index, "key", e.target.value)}
                                         />
                                         <input
-                                            placeholder="Field Value"
+                                            placeholder="مقدار مشخصه"
                                             value={field.value}
                                             onChange={(e) => handleIdFieldChange(index, "value", e.target.value)}
                                         />
@@ -323,7 +322,7 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                         }
 
                         <button onClick={createEvidence}>
-                            Create Evidence
+                            ثبت شواهد
                         </button>
                     </section>
                 </div>

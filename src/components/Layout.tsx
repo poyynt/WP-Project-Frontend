@@ -59,7 +59,7 @@ const Layout: React.FC = () => {
                     flexDirection: "column",
                 }}
             >
-                <h2>Menu</h2>
+                <h2>داشبورد</h2>
 
                 {[...allowedMenuKeys].map((key) => {
                     const item = MENU_ITEMS[key];
@@ -94,13 +94,7 @@ const Layout: React.FC = () => {
                         boxSizing: "border-box",
                     }}
                 >
-                    {auth.token ? (
-                        <button onClick={handleLogout}>Logout</button>
-                    ) : (
-                        <Link to="/login" style={{ color: "#fff" }}>
-                            Login
-                        </Link>
-                    )}
+                    <button onClick={handleLogout}>خروج</button>
                 </div>
 
                 <div style={{ padding: 24, flex: 1, overflowY: "auto" }}>

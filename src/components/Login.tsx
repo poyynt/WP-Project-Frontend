@@ -22,44 +22,82 @@ const Login = () => {
             navigate("/");
         } catch (error) {
             console.error(error);
-            alert("Error logging in!");
+            alert("خطا در ورود به حساب: " + error);
         }
     };
 
-    return (
-        <>
-            <form
-                onSubmit={handleLogin}
-                className="form-group"
-            >
-                <input
-                    name="username"
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
-                    placeholder="Username"
-                    className="form-control"
-                />
-                <input
-                    name="password"
-                    type="password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Password"
-                    className="form-control"
-                />
-                <input type="submit" value="login" className="btn btn-primary"/>
-            </form>
+    const formStyle: React.CSSProperties = {
+        backgroundColor: "#222",
+        padding: "32px",
+        borderRadius: "8px",
+        maxWidth: "400px",
+        margin: "40px auto",
+        border: "1px solid #444"
+    };
 
-            <div style={{marginTop: "16px"}}>
-                <button
-                    type="button"
-                    onClick={() => navigate("/register")}
-                    className="btn btn-secondary"
-                >
-                    Register
-                </button>
+    const inputStyle: React.CSSProperties = {
+        backgroundColor: "#333",
+        color: "#fff",
+        border: "1px solid #444",
+        borderRadius: "4px",
+        padding: "12px",
+        marginBottom: "16px",
+        width: "100%",
+        boxSizing: "border-box"
+    };
+
+
+    const buttonStyle: React.CSSProperties = {
+        backgroundColor: "#444",
+        color: "#fff",
+        border: "none",
+        borderRadius: "4px",
+        padding: "12px 24px",
+        cursor: "pointer",
+        width: "100%",
+        marginTop: "8px",
+        fontWeight: "bold"
+    };
+
+    return (
+        <div style={{backgroundColor: "#111", minHeight: "100vh", padding: "20px"}}>
+            <div style={formStyle}>
+                <h2 style={{color: "#fff", marginBottom: "24px"}}>ورود</h2>
+                <form onSubmit={handleLogin}>
+                    <input
+                        name="username"
+                        value={username}
+                        onChange={(e) => setUsername(e.target.value)}
+                        placeholder="نام کاربری"
+                        style={inputStyle}
+                    />
+                    <input
+                        name="password"
+                        type="password"
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="رمز عبور"
+                        style={inputStyle}
+                    />
+                    <button
+                        type="submit"
+                        style={buttonStyle}
+                    >
+                        ورود
+                    </button>
+                </form>
+                <div style={{marginTop: "16px"}}>
+                    <button
+                        style={buttonStyle}
+                        onClick={() => {
+                            navigate("/register");
+                        }}
+                    >
+                        حساب کاربری ندارید؟ ثبت نام
+                    </button>
+                </div>
             </div>
-        </>
+        </div>
     );
 };
 

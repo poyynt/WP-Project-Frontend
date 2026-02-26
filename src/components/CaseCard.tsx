@@ -1,5 +1,6 @@
 import React from "react"
 import {Evidence} from "./EvidenceCard";
+import {localize} from "../utils/locale";
 
 export interface Case {
     id: number
@@ -29,7 +30,7 @@ const CaseCard: React.FC<Props> = ({ caseItem, onClick }) => {
         >
             <h3>{caseItem.title}</h3>
             <p>{caseItem.description}</p>
-            <strong>Status: {caseItem.status}</strong>
+            <strong>وضعیت: {localize(caseItem.status)}</strong>
         </div>
     )
 }

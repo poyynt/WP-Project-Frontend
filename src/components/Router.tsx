@@ -1,5 +1,5 @@
 import React from "react";
-import {BrowserRouter, Navigate, Route, Routes, useParams} from "react-router-dom";
+import {BrowserRouter, Navigate, Route, Routes, useNavigate, useParams} from "react-router-dom";
 import {useAuth} from "../authContext";
 import Login from "./Login";
 import Stub from "./Stub";
@@ -26,6 +26,20 @@ const DetectiveBoardWrapper = () => {
     return <DetectiveBoard caseId={Number(caseId)} />;
 };
 
+const PageNotFound = () => {
+    const navigate = useNavigate();
+    return (
+        <>
+            <h1>صفحه پیدا نشد.</h1>
+            <button
+                onClick={() => {
+                    navigate("/");
+                }}
+            >برو به صفحه اصلی</button>
+        </>
+    )
+}
+
 const Router = () => (
     <BrowserRouter>
         <Routes>
@@ -46,7 +60,7 @@ const Router = () => (
                 <Route path="/admin" element={<AdminPanelUsersView />} />
             </Route>
 
-            <Route path="*" element={<h1>Page not found</h1>} />
+            <Route path="*" element={<PageNotFound />} />
         </Routes>
     </BrowserRouter>
 );

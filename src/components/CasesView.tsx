@@ -28,7 +28,7 @@ const CasesView: React.FC = () => {
 
     return (
         <div style={{padding: 24}}>
-            <h1>Cases</h1>
+            <h1>پرونده‌ها</h1>
 
             {loading? (
                 Array.from({ length: 5 }).map((_, i) => (
@@ -58,7 +58,7 @@ const CasesView: React.FC = () => {
                     disabled={!prevPage}
                     onClick={() => prevPage && fetchCases(prevPage)}
                 >
-                    Previous
+                    صفحه قبل
                 </button>
 
                 <button
@@ -66,7 +66,7 @@ const CasesView: React.FC = () => {
                     onClick={() => nextPage && fetchCases(nextPage)}
                     style={{marginLeft: 8}}
                 >
-                    Next
+                    صفحه بعد
                 </button>
             </div>
 

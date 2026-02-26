@@ -1,4 +1,5 @@
 import React from "react"
+import {localize} from "../utils/locale";
 
 export interface EvidenceFile {
     id: number;
@@ -34,7 +35,7 @@ const EvidenceCard: React.FC<Props> = ({ evidence, onClick }) => {
             }}
         >
             <h4>{evidence.title}</h4>
-            <p>Type: {evidence.type}</p>
+            <p>نوع: {localize(evidence.type)}</p>
         </div>
     )
 }

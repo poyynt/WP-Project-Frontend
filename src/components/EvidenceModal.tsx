@@ -1,5 +1,6 @@
 import React from "react";
 import { Evidence } from "./EvidenceCard";
+import {localize} from "../utils/locale";
 
 interface Props {
     evidence: Evidence;
@@ -43,11 +44,15 @@ const EvidenceModal: React.FC<Props> = ({ evidence, onClose }) => {
 
     const renderVehicleDetails = () => (
         <div style={sectionStyle}>
-            <h3>Vehicle Details</h3>
-            <p><strong>Model:</strong> {evidence.metadata?.vehicleModel || "-"}</p>
-            <p><strong>Color:</strong> {evidence.metadata?.vehicleColor || "-"}</p>
-            <p><strong>Plate:</strong> {evidence.metadata?.vehiclePlate || "-"}</p>
-            <p><strong>Serial:</strong> {evidence.metadata?.vehicleSerial || "-"}</p>
+            <h3>اطلاعات وسیله نقلیه</h3>
+            <p><strong>مدل:</strong> {evidence.metadata?.vehicleModel || "-"}</p>
+            <p><strong>رنگ:</strong> {evidence.metadata?.vehicleColor || "-"}</p>
+            {evidence.metadata?.vehiclePlate &&
+                <p><strong>شماره پلاک:</strong> {evidence.metadata?.vehiclePlate}</p>
+            }
+            {evidence.metadata?.vehicleSerial &&
+                <p><strong>شماره سریال:</strong> {evidence.metadata?.vehicleSerial}</p>
+            }
         </div>
     );
 
@@ -57,7 +62,7 @@ const EvidenceModal: React.FC<Props> = ({ evidence, onClose }) => {
 
         return (
             <div style={sectionStyle}>
-                <h3>ID Details</h3>
+                <h3>اطلاعات مدرک شناسایی</h3>
                 {entries.map(([key, value]) => (
                     <p key={key}>
                         <strong>{key}:</strong> {String(value)}
@@ -69,7 +74,7 @@ const EvidenceModal: React.FC<Props> = ({ evidence, onClose }) => {
 
     const renderFiles = () => {
         if (!evidence.files || evidence.files.length === 0) {
-            return <p>No files attached</p>;
+            return <p>ضمیمه‌ای وجود ندارد</p>;
         }
 
         return evidence.files.map((file) => {
@@ -84,7 +89,6 @@ const EvidenceModal: React.FC<Props> = ({ evidence, onClose }) => {
             const isAudio = [".mp3", ".wav", ".ogg"]
                 .some(ext => url.endsWith(ext));
 
-            // MEDICAL → images only
             if (evidence.type === "medical" && !isImage) {
                 return null;
             }
@@ -94,7 +98,7 @@ const EvidenceModal: React.FC<Props> = ({ evidence, onClose }) => {
                     {isImage && (
                         <img
                             src={file.file}
-                            alt="evidence"
+                            alt="فایل مدرک"
                             style={mediaStyle}
                         />
                     )}
@@ -115,14 +119,13 @@ const EvidenceModal: React.FC<Props> = ({ evidence, onClose }) => {
                         />
                     )}
 
-                    {/* Fallback link */}
                     {!isImage && !isVideo && !isAudio && (
                         <a
                             href={file.file}
                             target="_blank"
                             rel="noreferrer"
                         >
-                            View File {file.file.split("/").pop()}
+                            نمایش فایل {file.file.split("/").pop()}
                         </a>
                     )}
                 </div>
@@ -135,10 +138,10 @@ const EvidenceModal: React.FC<Props> = ({ evidence, onClose }) => {
             <div style={dialogStyle}>
                 <h2>{evidence.title}</h2>
 
-                <p><strong>Type:</strong> {evidence.type}</p>
+                <p><strong>نوع:</strong> {localize(evidence.type)}</p>
 
                 <div style={sectionStyle}>
-                    <strong>Description:</strong>
+                    <strong>توضیحات:</strong>
                     <p>{evidence.description || "-"}</p>
                 </div>
 
@@ -146,12 +149,12 @@ const EvidenceModal: React.FC<Props> = ({ evidence, onClose }) => {
                 {evidence.type === "id" && renderIdDetails()}
 
                 <div style={sectionStyle}>
-                    <h3>Files</h3>
+                    <h3>ضمیمه‌ها</h3>
                     {renderFiles()}
                 </div>
 
                 <div style={{ marginTop: 24 }}>
-                    <button onClick={onClose}>Close</button>
+                    <button onClick={onClose}>بستن</button>
                 </div>
             </div>
         </div>

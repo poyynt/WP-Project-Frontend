@@ -5,11 +5,11 @@ export interface MenuItem {
 }
 
 export const MENU_ITEMS: Record<string, MenuItem> = {
-    home: { label: "Home", path: "/", order: 0},
-    mostWanted: { label: "Most Wanted", path: "/most_wanted", order: 1 },
-    cases: { label: "Cases", path: "/cases", order: 2 },
-    board: { label: "Detective Board", path: "/board-picker", order: 3 },
-    admin: { label: "Admin Panel", path: "/admin", order: 4 },
+    home: { label: "صفحه اصلی", path: "/", order: 0},
+    mostWanted: { label: "تحت تعقیب شدید", path: "/most_wanted", order: 1 },
+    cases: { label: "وضعیت پرونده‌ها و شکایات", path: "/cases", order: 2 },
+    board: { label: "تخته کارآگاه", path: "/board", order: 3 },
+    admin: { label: "ادمین", path: "/admin", order: 4 },
     stub: { label: "Stub", path: "/stub", order: 5 },
 };
 

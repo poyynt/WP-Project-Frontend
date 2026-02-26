@@ -4,20 +4,29 @@ import apiClient from "../utils/apiClient";
 
 const Register = () => {
     const navigate = useNavigate();
-    const [username, setUsername] = useState("");
-    const [password, setPassword] = useState("");
-    const [email, setEmail] = useState("");
-    const [phone, setPhone] = useState("");
-    const [firstName, setFirstName] = useState("");
-    const [lastName, setLastName] = useState("");
-    const [nationalId, setNationalId] = useState("");
+    const [formData, setFormData] = useState({
+        firstName: "",
+        lastName: "",
+        phone: "",
+        username: "",
+        password: "",
+        email: "",
+        nationalId: ""
+    });
 
-    const handleRegister = async (e: React.SubmitEvent) => {
+    const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+        setFormData({
+            ...formData,
+            [e.target.name]: e.target.value
+        });
+    };
+
+    const handleRegister = async (e: React.FormEvent) => {
         e.preventDefault();
         try {
             const response = await apiClient("/accounts/register/", {
-                method: "PUT",
-                data: {username, password, email, phone, "first_name": firstName, "last_name": lastName, "national_id": nationalId}
+                method: "POST",
+                data: formData
             });
             if (response.username) {
                 console.log(response);
@@ -25,78 +34,118 @@ const Register = () => {
             navigate("/login");
         } catch (error) {
             console.error(error);
-            alert("Error creating account!");
+            alert("خطا در ایجاد حساب: " + error);
         }
     };
 
+    const formStyle: React.CSSProperties = {
+        backgroundColor: "#222",
+        padding: "32px",
+        borderRadius: "8px",
+        maxWidth: "500px",
+        margin: "40px auto",
+        border: "1px solid #444"
+    };
+
+    const inputStyle: React.CSSProperties = {
+        backgroundColor: "#333",
+        color: "#fff",
+        border: "1px solid #444",
+        borderRadius: "4px",
+        padding: "12px",
+        marginBottom: "16px",
+        width: "100%",
+        boxSizing: "border-box"
+    };
+
+    const buttonStyle: React.CSSProperties = {
+        backgroundColor: "#444",
+        color: "#fff",
+        border: "none",
+        borderRadius: "4px",
+        padding: "12px 24px",
+        cursor: "pointer",
+        width: "100%",
+        marginTop: "8px",
+        fontWeight: "bold"
+    };
+
+
+
     return (
-        <>
-            <form
-                onSubmit={handleRegister}
-                className="form-group"
-            >
-                <input
-                    name="firstName"
-                    value={firstName}
-                    onChange={(event) => setFirstName(event.target.value)}
-                    placeholder="First Name"
-                    className="form-control"
-                />
-                <input
-                    name="lastName"
-                    value={lastName}
-                    onChange={(event) => setLastName(event.target.value)}
-                    placeholder="Last Name"
-                    className="form-control"
-                />
-                <input
-                    name="phone"
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                    placeholder="Phone Number"
-                    className="form-control"
-                />
-                <input
-                    name="username"
-                    value={username}
-                    onChange={(event) => setUsername(event.target.value)}
-                    placeholder="Username"
-                    className="form-control"
-                />
-                <input
-                    name="password"
-                    type="password"
-                    value={password}
-                    onChange={(event) => setPassword(event.target.value)}
-                    placeholder="Password"
-                    className="form-control"
-                />
-                <input
-                    name="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="Email"
-                    className="form-control"
-                />
-                <input
-                    name="nationalId"
-                    value={nationalId}
-                    onChange={(event) => setNationalId(event.target.value)}
-                    placeholder="National ID Code"
-                    className="form-control"
-                />
-                <input type="submit" value="Register" className="btn btn-primary"/>
-            </form>
-            <div style={{marginTop: "16px"}}>
-                <button
-                    type="button"
-                    onClick={() => navigate("/login")}
-                    className="btn btn-secondary"
-                >
-                    Login
-                </button>
+        <div style={{backgroundColor: "#111", minHeight: "100vh", padding: "20px"}}>
+            <div style={formStyle}>
+                <h2 style={{color: "#fff", marginBottom: "24px"}}>ثبت نام</h2>
+                <form onSubmit={handleRegister}>
+                    <input
+                        name="firstName"
+                        value={formData.firstName}
+                        onChange={handleChange}
+                        placeholder="نام"
+                        style={inputStyle}
+                    />
+                    <input
+                        name="lastName"
+                        value={formData.lastName}
+                        onChange={handleChange}
+                        placeholder="نام خانوادگی"
+                        style={inputStyle}
+                    />
+                    <input
+                        name="phone"
+                        value={formData.phone}
+                        onChange={handleChange}
+                        placeholder="تلفن"
+                        style={inputStyle}
+                    />
+                    <input
+                        name="username"
+                        value={formData.username}
+                        onChange={handleChange}
+                        placeholder="نام کاربری"
+                        style={inputStyle}
+                    />
+                    <input
+                        name="password"
+                        type="password"
+                        value={formData.password}
+                        onChange={handleChange}
+                        placeholder="رمز عبور"
+                        style={inputStyle}
+                    />
+                    <input
+                        name="email"
+                        value={formData.email}
+                        onChange={handleChange}
+                        placeholder="پست الکترونیک"
+                        style={inputStyle}
+                    />
+                    <input
+                        name="nationalId"
+                        value={formData.nationalId}
+                        onChange={handleChange}
+                        placeholder="کد ملی"
+                        style={inputStyle}
+                    />
+                    <button
+                        type="submit"
+                        style={buttonStyle}
+                    >
+                        ایجاد حساب
+                    </button>
+                </form>
+                <div style={{marginTop: "16px"}}>
+                    <button
+                        onClick={() => {
+                            navigate("/login");
+                        }}
+                        style={buttonStyle}
+                    >
+                        حساب کاربری دارید؟ ورود
+                    </button>
+                </div>
             </div>
-        </>
+        </div>
     );
 };
 
