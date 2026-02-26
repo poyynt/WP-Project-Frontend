@@ -67,13 +67,29 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
 
     useEffect(() => {
         if (caseItem) {
-            setEvidences(caseItem.evidences)
-        }
-    }, [caseItem, setEvidences])
+            const loadEvidences = async () => {
+                try {
+                    let evidenceData: Evidence[] = [];
+                    let nextUrl: string | null = `/evidences/?case=${caseItem.id}`;
 
-    useEffect(() => {
-        if (caseItem) {
-            setEvidences(caseItem.evidences);
+                    while (nextUrl) {
+                        const data: any = await apiClient(nextUrl, {method: "GET"});
+
+                        if (data?.results) {
+                            evidenceData = [...evidenceData, ...data.results];
+                            nextUrl = data.next;
+                        } else {
+                            nextUrl = null;
+                        }
+                    }
+
+                    setEvidences(evidenceData);
+                } catch (error) {
+                    console.error(error);
+                }
+            };
+
+            loadEvidences();
         }
     }, [caseItem]);
 
@@ -189,7 +205,8 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                             onClick={() => {
                                 navigate(`/board/${caseItem.id}`)
                             }}
-                            >Go to detective board</button>
+                        >Go to detective board
+                        </button>
                     </section>
 
                     <section>

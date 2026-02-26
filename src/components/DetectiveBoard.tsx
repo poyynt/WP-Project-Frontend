@@ -61,12 +61,22 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
 
     // Load evidence and initial positions
     useEffect(() => {
-        let savedBoard: any = null;
+        const loadData = async () => {
+            try {
+                let evidenceData: Evidence[] = [];
+                let nextUrl: string | null = `/evidences/?case=${caseId}`;
 
-        // 1. Fetch case data
-        apiClient(`/cases/${caseId}`, {})
-            .then((caseData) => {
-                const evidenceData: Evidence[] = caseData["evidences"] || [];
+                while (nextUrl) {
+                    const data: any = await apiClient(nextUrl, { method: "GET" });
+
+                    if (data?.results) {
+                        evidenceData = [...evidenceData, ...data.results];
+                        nextUrl = data.next;
+                    } else {
+                        nextUrl = null;
+                    }
+                }
+
                 setItems(evidenceData);
 
                 const initialPositions = evidenceData.map((ev, index) => ({
@@ -77,22 +87,25 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
 
                 setItemPositions(initialPositions);
 
-                return apiClient("/accounts/preferences/", { method: "GET" });
-            })
-            .then((prefs) => {
+                const prefs = await apiClient("/accounts/preferences/", { method: "GET" });
+
                 const prefKey = `detective_board_case_${caseId}`;
                 const boardPref = prefs.find((p: any) => p.key === prefKey);
                 if (boardPref?.value) {
                     try {
-                        savedBoard = JSON.parse(boardPref.value);
+                        const savedBoard = JSON.parse(boardPref.value);
                         if (savedBoard.itemPositions) setItemPositions(savedBoard.itemPositions);
                         if (savedBoard.connections) setConnections(savedBoard.connections);
                     } catch (e) {
                         console.error("Failed to parse saved board state", e);
                     }
                 }
-            })
-            .catch(console.error);
+            } catch (error) {
+                console.error(error);
+            }
+        };
+
+        loadData();
     }, [caseId]);
 
     // Save board state
