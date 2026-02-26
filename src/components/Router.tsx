@@ -11,6 +11,7 @@ import Layout from "./Layout";
 import DetectiveBoard from "./DetectiveBoard";
 import DetectiveBoardPicker from "./DetectiveBoardPicker";
 import AdminPanelUsersView from "./AdminPanelUsersView";
+import NewCase from "./NewCase";
 
 const PrivateRoute = ({children}: { children: any }) => {
     const authState = useAuth();
@@ -54,6 +55,8 @@ const Router = () => (
                 <Route index element={<Home />} />
                 <Route path="/most_wanted" element={<MostWanted />} />
                 <Route path="/cases" element={<CasesView />} />
+                <Route path="/cases/new" element={<NewCase />} />
+                <Route path="/workflows" element={<CasesView showWorkflow={true} />} />
                 <Route path="/board/:caseId" element={<DetectiveBoardWrapper />} />
                 <Route path="/board" element={<DetectiveBoardWrapper />} />
                 <Route path="/stub" element={<Stub />} />

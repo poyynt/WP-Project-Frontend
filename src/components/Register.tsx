@@ -5,13 +5,13 @@ import apiClient from "../utils/apiClient";
 const Register = () => {
     const navigate = useNavigate();
     const [formData, setFormData] = useState({
-        firstName: "",
-        lastName: "",
+        first_name: "",
+        last_name: "",
         phone: "",
         username: "",
         password: "",
         email: "",
-        nationalId: ""
+        national_id: ""
     });
 
     const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -78,15 +78,15 @@ const Register = () => {
                 <h2 style={{color: "#fff", marginBottom: "24px"}}>ثبت نام</h2>
                 <form onSubmit={handleRegister}>
                     <input
-                        name="firstName"
-                        value={formData.firstName}
+                        name="first_name"
+                        value={formData.first_name}
                         onChange={handleChange}
                         placeholder="نام"
                         style={inputStyle}
                     />
                     <input
-                        name="lastName"
-                        value={formData.lastName}
+                        name="last_name"
+                        value={formData.last_name}
                         onChange={handleChange}
                         placeholder="نام خانوادگی"
                         style={inputStyle}
@@ -121,8 +121,8 @@ const Register = () => {
                         style={inputStyle}
                     />
                     <input
-                        name="nationalId"
-                        value={formData.nationalId}
+                        name="national_id"
+                        value={formData.national_id}
                         onChange={handleChange}
                         placeholder="کد ملی"
                         style={inputStyle}

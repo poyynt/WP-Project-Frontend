@@ -10,6 +10,7 @@ import {localize} from "../utils/locale";
 interface Props {
     caseItem: Case | null
     onClose: () => void
+    showWorkflow: boolean
 }
 
 const overlayStyle: React.CSSProperties = {
@@ -54,7 +55,7 @@ const closeButtonStyle: React.CSSProperties = {
     cursor: "pointer",
 }
 
-const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
+const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
     const navigate = useNavigate()
     const [selectedEvidence, setSelectedEvidence] = useState<Evidence | null>(null)
     const [newTitle, setNewTitle] = useState("");
@@ -64,6 +65,10 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
     const [newFiles, setNewFiles] = useState<FileList | null>(null);
     const [newMetadata, setNewMetadata] = useState<any>({});
     const [idFields, setIdFields] = useState<{ key: string; value: string }[]>([{key: "", value: ""}]);
+    const [needsWorkflowAction, setNeedsWorkflowAction] = useState(false)
+    const [failMessage, setFailMessage] = useState("")
+    const [workflowMessage, setWorkflowMessage] = useState<string | null>(null)
+    const [loadingWorkflow, setLoadingWorkflow] = useState(false)
 
 
     useEffect(() => {
@@ -90,12 +95,76 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                 }
             };
 
+            const checkWorkflow = async () => {
+                try {
+                    const data: any[] = await apiClient("/cases/my_workflow", {})
+
+                    const match = data.find(c => c.case_id === caseItem.id)
+                    if (match) {
+                        setNeedsWorkflowAction(true)
+                        setWorkflowMessage(match.message || null)
+                    } else {
+                        setNeedsWorkflowAction(false)
+                        setWorkflowMessage(null)
+                    }
+                } catch (err) {
+                    console.error(err)
+                }
+            }
+
             loadEvidences();
+            if (showWorkflow && caseItem.status !== "open") {
+                checkWorkflow();
+            }
         }
-    }, [caseItem]);
+    }, [caseItem, showWorkflow]);
 
     if (!caseItem) return null
 
+    const handleWorkflow = async (verdict: "pass" | "fail") => {
+        if (!caseItem) return
+
+        if (verdict === "fail" && !failMessage.trim()) {
+            alert("پیام رد کردن الزامی است.")
+            return
+        }
+
+        setLoadingWorkflow(true)
+
+        try {
+            await apiClient(`/cases/${caseItem.id}/workflow`, {
+                method: "POST",
+                data: verdict === "pass"
+                    ? {verdict: "pass"}
+                    : {verdict: "fail", message: failMessage}
+            })
+
+            setNeedsWorkflowAction(false)
+            setFailMessage("")
+        } catch (err) {
+            console.error(err)
+            alert("خطا در انجام عملیات: " + err)
+        } finally {
+            setLoadingWorkflow(false)
+        }
+    }
+
+    const handleStartWorkflow = async () => {
+        if (!caseItem) return
+
+
+        try {
+            await apiClient(`/cases/${caseItem.id}/workflow`, {
+                method: "POST",
+                data: {}
+            })
+            onClose()
+
+        } catch (err) {
+            console.error(err)
+            alert("خطا در شروع گردش کار: " + err)
+        }
+    }
 
     const handleIdFieldChange = (
         index: number,
@@ -219,6 +288,91 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose}) => {
                                 onClick={() => setSelectedEvidence(ev)}
                             />
                         ))}
+
+                        {caseItem.status === "created" && (
+                            <section style={{
+                                marginTop: 24,
+                                padding: 16,
+                                border: "1px solid #eee",
+                                borderRadius: 8,
+                                background: "#f0f8ff"
+                            }}>
+                                <button
+                                    onClick={handleStartWorkflow}
+                                    style={{
+                                        backgroundColor: "#3498db",
+                                        color: "white",
+                                        border: "none",
+                                        padding: "8px 16px",
+                                        cursor: "pointer"
+                                    }}
+                                >
+                                    شروع گردش کار
+                                </button>
+                            </section>
+                        )}
+
+                        {needsWorkflowAction && (
+                            <section style={{
+                                marginTop: 24,
+                                padding: 16,
+                                border: "1px solid #eee",
+                                borderRadius: 8,
+                                background: "#fafafa"
+                            }}>
+                                <h3>گردش کار</h3>
+
+                                {workflowMessage && (
+                                    <div style={{
+                                        marginBottom: 16,
+                                        padding: 12,
+                                        backgroundColor: "#fff3cd",
+                                        border: "1px solid #ffeeba",
+                                        borderRadius: 6
+                                    }}>
+                                        <strong>پیام:</strong>
+                                        <div>{workflowMessage}</div>
+                                    </div>
+                                )}
+
+                                <div style={{display: "flex", gap: 12, marginBottom: 12}}>
+                                    <button
+                                        onClick={() => handleWorkflow("pass")}
+                                        disabled={loadingWorkflow}
+                                        style={{
+                                            backgroundColor: "#2ecc71",
+                                            color: "white",
+                                            border: "none",
+                                            padding: "8px 16px",
+                                            cursor: "pointer"
+                                        }}
+                                    >
+                                        تایید
+                                    </button>
+
+                                    <button
+                                        onClick={() => handleWorkflow("fail")}
+                                        disabled={loadingWorkflow}
+                                        style={{
+                                            backgroundColor: "#e74c3c",
+                                            color: "white",
+                                            border: "none",
+                                            padding: "8px 16px",
+                                            cursor: "pointer"
+                                        }}
+                                    >
+                                        رد
+                                    </button>
+                                </div>
+
+                                <textarea
+                                    placeholder="پیام در صورت رد کردن"
+                                    value={failMessage}
+                                    onChange={(e) => setFailMessage(e.target.value)}
+                                    style={{width: "100%", minHeight: 80}}
+                                />
+                            </section>
+                        )}
 
                         <h3 style={{marginTop: 32}}>ثبت شواهد جدید</h3>
 

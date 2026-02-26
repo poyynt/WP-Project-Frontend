@@ -12,7 +12,7 @@ const Login = () => {
     const handleLogin = async (e: React.SubmitEvent) => {
         e.preventDefault();
         try {
-            const response = await apiClient("/auth/login", {
+            const response = await apiClient("/auth/login/", {
                 method: "POST",
                 data: {username, password}
             });
