@@ -10,6 +10,7 @@ import CasesView from "./CasesView";
 import Layout from "./Layout";
 import DetectiveBoard from "./DetectiveBoard";
 import DetectiveBoardPicker from "./DetectiveBoardPicker";
+import AdminPanelUsersView from "./AdminPanelUsersView";
 
 const PrivateRoute = ({children}: { children: any }) => {
     const authState = useAuth();
@@ -42,6 +43,7 @@ const Router = () => (
                 <Route path="/board/:caseId" element={<DetectiveBoardWrapper />} />
                 <Route path="/board" element={<DetectiveBoardWrapper />} />
                 <Route path="/stub" element={<Stub />} />
+                <Route path="/admin" element={<AdminPanelUsersView />} />
             </Route>
 
             <Route path="*" element={<h1>Page not found</h1>} />
