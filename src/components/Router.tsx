@@ -57,6 +57,7 @@ const Router = () => (
                 <Route path="/cases" element={<CasesView />} />
                 <Route path="/cases/new" element={<NewCase />} />
                 <Route path="/workflows" element={<CasesView showWorkflow={true} />} />
+                <Route path="/reporting" element={<CasesView detailed={true} />} />
                 <Route path="/board/:caseId" element={<DetectiveBoardWrapper />} />
                 <Route path="/board" element={<DetectiveBoardWrapper />} />
                 <Route path="/stub" element={<Stub />} />

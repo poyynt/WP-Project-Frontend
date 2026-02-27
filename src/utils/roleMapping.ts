@@ -13,6 +13,7 @@ export const MENU_ITEMS: Record<string, MenuItem> = {
     board: { label: "تخته کارآگاه", path: "/board", order: 3 },
     admin: { label: "ادمین", path: "/admin", order: 4 },
     stub: { label: "Stub", path: "/stub", order: 5 },
+    reporting: { label: "گزارش‌گیری کلی", path: "/reporting", order: 8 },
 };
 
 export const ROLE_MENU_MAPPING: Record<string, string[]> = {
@@ -20,4 +21,7 @@ export const ROLE_MENU_MAPPING: Record<string, string[]> = {
     detective: ["board", "workflows"],
     cadet: ["workflows"],
     admin: ["admin", "stub"],
+    judge: ["workflows", "reporting"],
+    captain: ["workflows", "reporting"],
+    chief: ["workflows", "reporting"],
 };

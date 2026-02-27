@@ -1,15 +1,16 @@
-import React, { useEffect, useState } from "react";
-import CaseCard, { Case } from "./CaseCard";
+import React, {useEffect, useState} from "react";
+import CaseCard, {Case} from "./CaseCard";
 import CaseModal from "./CaseModal";
 import apiClient from "../utils/apiClient";
-import { PaginatedResponse } from "../utils/types";
+import {PaginatedResponse} from "../utils/types";
 import Skeleton from "./SkeletonLayout";
 
 interface Props {
-    showWorkflow?: boolean;  // Optional prop to control whether to show only workflow cases
+    showWorkflow?: boolean;
+    detailed?: boolean;
 }
 
-const CasesView: React.FC<Props> = ({ showWorkflow = false }) => {
+const CasesView: React.FC<Props> = ({showWorkflow = false, detailed = false}) => {
     const [cases, setCases] = useState<Case[]>([]);
     const [selectedCase, setSelectedCase] = useState<Case | null>(null);
     const [nextPage, setNextPage] = useState<string | null>(null);
@@ -37,13 +38,13 @@ const CasesView: React.FC<Props> = ({ showWorkflow = false }) => {
     };
 
     return (
-        <div style={{ padding: 24 }}>
+        <div style={{padding: 24}}>
             <h1>
-                {showWorkflow ? "پرونده‌های نیاز به بررسی" : "پرونده‌ها"}
+                {showWorkflow ? "پرونده‌های نیاز به بررسی" : (detailed ? "گزارش‌گیری کلی" : "پرونده‌ها")}
             </h1>
 
             {loading ? (
-                Array.from({ length: 5 }).map((_, i) => (
+                Array.from({length: 5}).map((_, i) => (
                     <div key={i} style={{
                         border: "1px solid #ddd",
                         padding: 16,
@@ -51,9 +52,9 @@ const CasesView: React.FC<Props> = ({ showWorkflow = false }) => {
                         marginBottom: 12,
                         cursor: "pointer",
                     }}>
-                        <h3><Skeleton width="100%" /></h3>
-                        <p><Skeleton width="100%" /></p>
-                        <strong><Skeleton width="100%" /></strong>
+                        <h3><Skeleton width="100%"/></h3>
+                        <p><Skeleton width="100%"/></p>
+                        <strong><Skeleton width="100%"/></strong>
                     </div>
                 ))
             ) : (
@@ -61,12 +62,16 @@ const CasesView: React.FC<Props> = ({ showWorkflow = false }) => {
                     <CaseCard
                         key={c.id}
                         caseItem={c}
-                        onClick={() => setSelectedCase(c)}
+                        onClick={() => {
+                            if (!detailed)
+                                setSelectedCase(c)
+                        }}
+                        detailed={detailed}
                     />
                 ))
             )}
 
-            <div style={{ marginTop: 16 }}>
+            <div style={{marginTop: 16}}>
                 <button
                     disabled={!prevPage}
                     onClick={() => prevPage && fetchCases(prevPage)}
@@ -77,7 +82,7 @@ const CasesView: React.FC<Props> = ({ showWorkflow = false }) => {
                 <button
                     disabled={!nextPage}
                     onClick={() => nextPage && fetchCases(nextPage)}
-                    style={{ marginLeft: 8 }}
+                    style={{marginLeft: 8}}
                 >
                     صفحه بعد
                 </button>
@@ -86,7 +91,7 @@ const CasesView: React.FC<Props> = ({ showWorkflow = false }) => {
             <CaseModal
                 caseItem={selectedCase}
                 onClose={() => setSelectedCase(null)}
-                showWorkflow={showWorkflow}  // Pass the showWorkflow prop to CaseModal
+                showWorkflow={showWorkflow}
             />
         </div>
     );
