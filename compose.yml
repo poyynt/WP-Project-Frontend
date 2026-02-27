@@ -1,0 +1,13 @@
+services:
+  frontend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        REACT_APP_API_BASE_URL: "http://backend:8000"
+    ports:
+      - "3000:80"
+    restart: unless-stopped
+
+# note: since the front end and back end are in separate projects, separate compose files are provided.
+# however, you can use a single compose project by just merging the two files.
