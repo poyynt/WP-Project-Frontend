@@ -22,7 +22,7 @@ const DetectiveBoardPicker: React.FC = () => {
     const [pageCount, setPageCount] = useState(1);
 
     const navigate = useNavigate();
-    const pageSize = 10; // adjust if DRF pagination is different
+    const pageSize = 10;
 
     const fetchCases = async (pageNumber: number) => {
         setLoading(true);
@@ -32,7 +32,7 @@ const DetectiveBoardPicker: React.FC = () => {
             setPageCount(Math.ceil(data.count / pageSize));
         } catch (err) {
             console.error(err);
-            setError("Failed to load cases.");
+            setError("خطا در بارگذاری پرونده‌ها.");
         } finally {
             setLoading(false);
         }
@@ -42,13 +42,13 @@ const DetectiveBoardPicker: React.FC = () => {
         fetchCases(page);
     }, [page]);
 
-    if (loading) return <div>Loading cases...</div>;
+    if (loading) return <div>در حال بارگذاری...</div>;
     if (error) return <div>{error}</div>;
-    if (cases.length === 0) return <div>No cases found.</div>;
+    if (cases.length === 0) return <div>پرونده‌ای یافت نشد.</div>;
 
     return (
         <div>
-            <h2>Select a Case to View Board</h2>
+            <h2>پرونده‌ای را برای دیدن تخته‌ی کارآگاه انتخاب کنید.</h2>
             <ul style={{ listStyle: "none", padding: 0 }}>
                 {cases.map((c) => (
                     <li
@@ -68,14 +68,13 @@ const DetectiveBoardPicker: React.FC = () => {
                 ))}
             </ul>
 
-            {/* Page Picker */}
             <div style={{ marginTop: 16 }}>
                 <button
                     onClick={() => setPage((p) => Math.max(p - 1, 1))}
                     disabled={page === 1}
                     style={{ marginRight: 8 }}
                 >
-                    Previous
+                    صفحه قبل
                 </button>
 
                 {[...Array(pageCount)].map((_, i) => {
@@ -99,7 +98,7 @@ const DetectiveBoardPicker: React.FC = () => {
                     disabled={page === pageCount}
                     style={{ marginLeft: 8 }}
                 >
-                    Next
+                    صفحه بعد
                 </button>
             </div>
         </div>

@@ -3,6 +3,7 @@ import apiClient from "../utils/apiClient";
 import { Evidence } from "./EvidenceCard";
 import * as htmlToImage from "html-to-image";
 import { saveAs } from "file-saver";
+import {localize} from "../utils/locale";
 
 interface Props {
     caseId: number;
@@ -59,6 +60,17 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
     const panRef = useRef<{ x: number; y: number; startX: number; startY: number } | null>(null);
     const canvasRef = useRef<HTMLDivElement>(null);
 
+    const [suspects, setSuspects] = useState<any[]>([]);
+    const [loadingSuspects, setLoadingSuspects] = useState(false);
+
+    const [suspectForm, setSuspectForm] = useState({
+        image: null as File | null,
+        first_name: "",
+        last_name: "",
+        national_id: "",
+    });
+    const [creatingSuspect, setCreatingSuspect] = useState(false);
+
     // Load evidence and initial positions
     useEffect(() => {
         const loadData = async () => {
@@ -103,10 +115,75 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
             } catch (error) {
                 console.error(error);
             }
+            await loadSuspects();
         };
 
         loadData();
     }, [caseId]);
+
+    const loadSuspects = async () => {
+        setLoadingSuspects(true);
+        try {
+            let allSuspects: any[] = [];
+            let nextUrl: string | null = `/suspects/?case=${caseId}`;
+
+            while (nextUrl) {
+                const data: any = await apiClient(nextUrl, { method: "GET" });
+
+                if (data?.results) {
+                    allSuspects = [...allSuspects, ...data.results];
+                    nextUrl = data.next;
+                } else {
+                    nextUrl = null;
+                }
+            }
+
+            setSuspects(allSuspects);
+        } catch (error) {
+            console.error("Failed to load suspects", error);
+        } finally {
+            setLoadingSuspects(false);
+        }
+    };
+
+    const handleCreateSuspect = async (e: React.SubmitEvent) => {
+        e.preventDefault();
+        setCreatingSuspect(true);
+
+        try {
+
+            const formData = new FormData();
+            formData.append("first_name", suspectForm.first_name);
+            formData.append("last_name", suspectForm.last_name);
+            formData.append("national_id", suspectForm.national_id);
+            formData.append("case", String(caseId));
+
+            if (suspectForm.image) {
+                formData.append("image", suspectForm.image);
+            }
+
+            await apiClient("/suspects/", {
+                method: "POST",
+                data: formData,
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            });
+
+            setSuspectForm({
+                image: null,
+                first_name: "",
+                last_name: "",
+                national_id: "",
+            });
+        } catch (error) {
+            console.error(error);
+            alert("خطا در اعلام مظنون: " + error);
+        } finally {
+            setCreatingSuspect(false);
+        }
+        await loadSuspects();
+    };
 
     // Save board state
     const handleSave = () => {
@@ -118,7 +195,7 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
                 })}],
         }).catch((error) => {
             console.error(error);
-            alert("Error saving board state.")
+            alert("خطا در ذخیره‌ی تخته: " + error);
         })
     };
 
@@ -182,10 +259,10 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
         if (ev.type === "vehicle") {
             return (
                 <>
-                    <div><strong>Model:</strong> {ev.metadata.vehicleModel}</div>
-                    <div><strong>Color:</strong> {ev.metadata.vehicleColor}</div>
+                    <div><strong>مدل:</strong> {ev.metadata.vehicleModel}</div>
+                    <div><strong>رنگ:</strong> {ev.metadata.vehicleColor}</div>
                     <div>
-                        <strong>{ev.metadata.vehiclePlate ? "Plate" : "Serial"}:</strong>{" "}
+                        <strong>شماره {ev.metadata.vehiclePlate ? "پلاک" : "سریال"}:</strong>{" "}
                         {ev.metadata.vehiclePlate || ev.metadata.vehicleSerial}
                     </div>
                 </>
@@ -236,11 +313,66 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
         return null;
     };
 
-    const exportToImage = () => {
+    const exportToImage = async () => {
         if (!canvasRef.current) return;
-        htmlToImage.toPng(canvasRef.current, { cacheBust: true, backgroundColor: "#c9a36a" })
-            .then((dataUrl) => saveAs(dataUrl, `detective_board_case_${caseId}.png`))
-            .catch(console.error);
+
+        try {
+            const originalTransform = canvasRef.current.style.transform;
+            const originalWidth = canvasRef.current.style.width;
+            const originalHeight = canvasRef.current.style.height;
+
+            canvasRef.current.style.transform = "none";
+
+            const elements = Array.from(
+                canvasRef.current.querySelectorAll('[data-type="board-item"]')
+            ) as HTMLElement[];
+
+            if (elements.length === 0) return;
+
+            let minX = Infinity;
+            let minY = Infinity;
+            let maxX = -Infinity;
+            let maxY = -Infinity;
+
+            elements.forEach((el) => {
+                const left = el.offsetLeft;
+                const top = el.offsetTop;
+                const width = el.offsetWidth;
+                const height = el.offsetHeight;
+
+                minX = Math.min(minX, left);
+                minY = Math.min(minY, top);
+                maxX = Math.max(maxX, left + width);
+                maxY = Math.max(maxY, top + height);
+            });
+
+            const exportWidth = maxX - minX;
+            const exportHeight = maxY - minY;
+
+            elements.forEach((el) => {
+                el.style.left = `${el.offsetLeft - minX}px`;
+                el.style.top = `${el.offsetTop - minY}px`;
+            });
+
+            canvasRef.current.style.width = `${exportWidth}px`;
+            canvasRef.current.style.height = `${exportHeight}px`;
+
+            const dataUrl = await htmlToImage.toPng(canvasRef.current, {
+                backgroundColor: "#c9a36a",
+                cacheBust: true,
+                width: exportWidth,
+                height: exportHeight,
+            });
+
+            saveAs(dataUrl, `detective_board_case_${caseId}.png`);
+
+            canvasRef.current.style.transform = originalTransform;
+            canvasRef.current.style.width = originalWidth;
+            canvasRef.current.style.height = originalHeight;
+
+        } catch (error) {
+            console.error(error);
+        }
     };
 
     return (
@@ -249,14 +381,14 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
                 style={{ marginBottom: 12, padding: "8px 16px", cursor: "pointer" }}
                 onClick={exportToImage}
             >
-                Export Board as Image
+                خروجی به تصویر
             </button>
 
             <button
                 style={{ marginBottom: 12, padding: "8px 16px", cursor: "pointer" }}
                 onClick={handleSave}
             >
-                Save
+                ذخیره وضعیت تخته
             </button>
 
             <div
@@ -280,16 +412,13 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
 
                             return (
                                 <g key={conn.id} style={{ cursor: "pointer" }} onClick={() => setConnections(prev => prev.filter(c => c.id !== conn.id))}>
-                                    {/* Invisible hit area for easier clicking */}
                                     <line
                                         x1={from.x}
                                         y1={from.y}
                                         x2={to.x}
                                         y2={to.y}
                                         stroke="transparent"
-                                        strokeWidth={12}  // large hit area
                                     />
-                                    {/* Visible line */}
                                     <line
                                         x1={from.x}
                                         y1={from.y}
@@ -339,12 +468,132 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
                                 }}
                             >
                                 <strong>{item.title}</strong>
-                                <div style={{ fontSize: 12, marginBottom: 6 }}>Type: {item.type}</div>
+                                <div style={{ fontSize: 12, marginBottom: 6 }}>نوع: {localize(item.type)}</div>
                                 {renderContent(item)}
                             </div>
                         );
                     })}
                 </div>
+            </div>
+
+            <div style={{
+                marginTop: 24,
+                padding: 16,
+                background: "#efe2c6",
+                border: "2px solid #8b5a2b",
+                borderRadius: 6,
+            }}>
+                <h3>مظنونین پرونده</h3>
+
+                {loadingSuspects && <div>در حال بارگذاری...</div>}
+
+                {!loadingSuspects && suspects.length === 0 && (
+                    <div>هنوز مظنونی وجود ندارد.</div>
+                )}
+
+                <div style={{
+                    display: "grid",
+                    gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))",
+                    gap: 12,
+                    marginTop: 12,
+                }}>
+                    {suspects.map((suspect) => (
+                        <div
+                            key={suspect.id}
+                            style={{
+                                background: "#fff",
+                                padding: 12,
+                                borderRadius: 6,
+                                boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+                            }}
+                        >
+                            {suspect.image && (
+                                <img
+                                    src={suspect.image}
+                                    alt="suspect"
+                                    style={{ width: "100%", borderRadius: 4, marginBottom: 8 }}
+                                />
+                            )}
+
+                            <div>
+                                <strong>
+                                    {suspect.first_name} {suspect.last_name}
+                                </strong>
+                            </div>
+
+                            <div style={{ fontSize: 12, marginTop: 4 }}>
+                                کد ملی: {suspect.national_id}
+                            </div>
+
+                            <div style={{
+                                marginTop: 8,
+                                padding: "4px 8px",
+                                borderRadius: 4,
+                                fontSize: 12,
+                                display: "inline-block",
+                                background: "#d9edf7",
+                            }}>
+                                وضعیت: {localize(suspect.status)}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            <div style={{
+                marginTop: 24,
+                padding: 16,
+                background: "#f5e6cc",
+                border: "2px solid #8b5a2b",
+                borderRadius: 6,
+            }}>
+                <h3>اعلام مظنون جدید</h3>
+
+                <form onSubmit={handleCreateSuspect} style={{ display: "flex", flexDirection: "column", gap: 8, maxWidth: 400 }}>
+                    <label>
+                        تصویر مظنون
+                        <input
+                            type="file"
+                            accept="image/*"
+                            onChange={(e) =>
+                                setSuspectForm({
+                                    ...suspectForm,
+                                    image: e.target.files ? e.target.files[0] : null,
+                                })
+                            }
+                        />
+                    </label>
+
+
+                    <input
+                        placeholder="نام"
+                        required
+                        value={suspectForm.first_name}
+                        onChange={(e) => setSuspectForm({ ...suspectForm, first_name: e.target.value })}
+                    />
+
+                    <input
+                        placeholder="نام خانوادگی"
+                        required
+                        value={suspectForm.last_name}
+                        onChange={(e) => setSuspectForm({ ...suspectForm, last_name: e.target.value })}
+                    />
+
+                    <input
+                        placeholder="کد ملی"
+                        required
+                        value={suspectForm.national_id}
+                        onChange={(e) => setSuspectForm({ ...suspectForm, national_id: e.target.value })}
+                    />
+
+                    <button
+                        type="submit"
+                        disabled={creatingSuspect}
+                        style={{ padding: "8px 12px", cursor: "pointer" }}
+                    >
+                        {creatingSuspect ? "در حال ثبت..." : "ثبت مظنون"}
+                    </button>
+                </form>
             </div>
         </>
     );

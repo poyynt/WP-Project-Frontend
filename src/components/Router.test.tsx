@@ -25,7 +25,7 @@ describe("Router Component", () => {
             }, logout: () => {
             }
         });
-        client.mockResolvedValue([]);
+        (client as jest.MockedFn<typeof client>).mockResolvedValue([]);
 
         render(
             <RouterComponent/>
@@ -41,7 +41,7 @@ describe("Router Component", () => {
             }, logout: () => {
             }
         });
-        client.mockResolvedValue(new Promise(() => {
+        (client as jest.MockedFn<typeof client>).mockResolvedValue(new Promise(() => {
         }));
 
         window.history.pushState({}, "Test page", "/");
@@ -76,7 +76,7 @@ describe("Router Component", () => {
             }, logout: () => {
             }
         });
-        client.mockResolvedValue(new Promise(() => {
+        (client as jest.MockedFn<typeof client>).mockResolvedValue(new Promise(() => {
         }));
 
         window.history.pushState({}, "Test page", "/lkjhgf");
@@ -94,7 +94,7 @@ describe("Router Component", () => {
             }, logout: () => {
             }
         });
-        client.mockResolvedValue(new Promise(() => {
+        (client as jest.MockedFn<typeof client>).mockResolvedValue(new Promise(() => {
         }));
 
         window.history.pushState({}, "Test page", "/non-existent-route");
