@@ -4,6 +4,7 @@ import EvidenceModal from "./EvidenceModal"
 import {Case} from "./CaseCard"
 import apiClient from "../utils/apiClient";
 import {localize} from "../utils/locale";
+import Skeleton from "./SkeletonLayout";
 
 interface Props {
     caseItem: Case | null
@@ -67,10 +68,12 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
     const [workflowMessage, setWorkflowMessage] = useState<string | null>(null)
     const [loadingWorkflow, setLoadingWorkflow] = useState(false)
     const [showCreateEvidence, setShowCreateEvidence] = useState(false)
+    const [loading, setLoading] = useState<boolean>(false);
 
     useEffect(() => {
         if (caseItem) {
             const loadEvidences = async () => {
+                setLoading(true)
                 try {
                     let evidenceData: Evidence[] = [];
                     let nextUrl: string | null = `/evidences/?case=${caseItem.id}`;
@@ -89,6 +92,8 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
                     setEvidences(evidenceData);
                 } catch (error) {
                     console.error(error);
+                } finally {
+                    setLoading(false)
                 }
             };
 
@@ -283,13 +288,23 @@ const CaseModal: React.FC<Props> = ({caseItem, onClose, showWorkflow}) => {
                     <section>
                         <h3>مدارک و شواهد</h3>
 
-                        {evidences.map((ev) => (
+                        {loading? (
+                            <>
+                                <Skeleton width="100%" height="5em" />
+                                <Skeleton width="100%" height="5em" />
+                                <Skeleton width="100%" height="5em" />
+                            </>
+                        ) :
+
+                            (evidences.map((ev) => (
                             <EvidenceCard
                                 key={ev.id}
                                 evidence={ev}
                                 onClick={() => setSelectedEvidence(ev)}
                             />
-                        ))}
+                        )))
+
+                        }
 
                         {caseItem.status === "created" && (
                             <section style={{

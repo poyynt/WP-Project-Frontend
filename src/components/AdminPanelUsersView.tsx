@@ -1,4 +1,4 @@
-import React, {useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import apiClient from "../utils/apiClient";
 import AdminPanelUserModal from "./AdminPanelUserModal";
 
@@ -37,8 +37,7 @@ const AdminPanelUsersView: React.FC = () => {
     const fetchUsers = async (url: string = "/accounts/users/") => {
         setLoading(true);
         try {
-            const data: User[] = await apiClient(url, {method: "GET"});
-
+            const data: User[] = await apiClient(url, { method: "GET" });
             setUsers(data);
         } catch (err) {
             console.error(err);

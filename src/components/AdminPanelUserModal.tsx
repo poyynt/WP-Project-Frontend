@@ -1,5 +1,6 @@
-import React, {useEffect, useState} from "react";
+import React, { useEffect, useState } from "react";
 import apiClient from "../utils/apiClient";
+import Skeleton from "./SkeletonLayout";
 
 interface Role {
     id: number;
@@ -95,7 +96,14 @@ const AdminPanelUserModal: React.FC<Props> = ({user, onClose}) => {
     if (loading) {
         return (
             <div style={modalBackdrop}>
-                <div style={modalStyle}>در حال بارگذاری...</div>
+                <div style={modalStyle}>
+                    <Skeleton width="80%" height={24} />
+                    <Skeleton width="60%" height={20} style={{ marginTop: 12 }} />
+                    <Skeleton width="100%" height={40} style={{ marginTop: 12 }} />
+                    <Skeleton width="100%" height={40} style={{ marginTop: 12 }} />
+                    <Skeleton width="100%" height={20} style={{ marginTop: 12 }} />
+                    <Skeleton width="60%" height={40} style={{ marginTop: 16 }} />
+                </div>
             </div>
         );
     }

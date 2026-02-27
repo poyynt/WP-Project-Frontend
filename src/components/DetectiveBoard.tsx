@@ -4,6 +4,7 @@ import { Evidence } from "./EvidenceCard";
 import * as htmlToImage from "html-to-image";
 import { saveAs } from "file-saver";
 import {localize} from "../utils/locale";
+import Skeleton from "./SkeletonLayout";
 
 interface Props {
     caseId: number;
@@ -497,46 +498,70 @@ export const DetectiveBoard: React.FC<Props> = ({ caseId }) => {
                     gap: 12,
                     marginTop: 12,
                 }}>
-                    {suspects.map((suspect) => (
-                        <div
-                            key={suspect.id}
-                            style={{
-                                background: "#fff",
-                                padding: 12,
-                                borderRadius: 6,
-                                boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
-                            }}
-                        >
-                            {suspect.image && (
-                                <img
-                                    src={suspect.image}
-                                    alt="suspect"
-                                    style={{ width: "100%", borderRadius: 4, marginBottom: 8 }}
-                                />
-                            )}
-
-                            <div>
-                                <strong>
-                                    {suspect.first_name} {suspect.last_name}
-                                </strong>
+                    {loadingSuspects
+                        ? Array.from({ length: 6 }).map((_, i) => (
+                            <div
+                                key={i}
+                                style={{
+                                    background: "#fff",
+                                    padding: 12,
+                                    borderRadius: 6,
+                                    boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+                                }}
+                            >
+                                <Skeleton width="100%" height={140} />
+                                <div style={{ marginTop: 8 }}>
+                                    <Skeleton width="60%" height={20} />
+                                </div>
+                                <div style={{ marginTop: 4 }}>
+                                    <Skeleton width="40%" height={16} />
+                                </div>
+                                <div style={{ marginTop: 8 }}>
+                                    <Skeleton width="50%" height={20} />
+                                </div>
                             </div>
+                        ))
+                        : suspects.map((suspect) => (
+                            <div
+                                key={suspect.id}
+                                style={{
+                                    background: "#fff",
+                                    padding: 12,
+                                    borderRadius: 6,
+                                    boxShadow: "0 2px 6px rgba(0,0,0,0.2)",
+                                }}
+                            >
+                                {suspect.image && (
+                                    <img
+                                        src={suspect.image}
+                                        alt="suspect"
+                                        style={{ width: "100%", borderRadius: 4, marginBottom: 8 }}
+                                    />
+                                )}
 
-                            <div style={{ fontSize: 12, marginTop: 4 }}>
-                                کد ملی: {suspect.national_id}
-                            </div>
+                                <div>
+                                    <strong>
+                                        {suspect.first_name} {suspect.last_name}
+                                    </strong>
+                                </div>
 
-                            <div style={{
-                                marginTop: 8,
-                                padding: "4px 8px",
-                                borderRadius: 4,
-                                fontSize: 12,
-                                display: "inline-block",
-                                background: "#d9edf7",
-                            }}>
-                                وضعیت: {localize(suspect.status)}
+                                <div style={{ fontSize: 12, marginTop: 4 }}>
+                                    کد ملی: {suspect.national_id}
+                                </div>
+
+                                <div style={{
+                                    marginTop: 8,
+                                    padding: "4px 8px",
+                                    borderRadius: 4,
+                                    fontSize: 12,
+                                    display: "inline-block",
+                                    background: "#d9edf7",
+                                }}>
+                                    وضعیت: {localize(suspect.status)}
+                                </div>
                             </div>
-                        </div>
-                    ))}
+                        ))
+                    }
                 </div>
             </div>
 

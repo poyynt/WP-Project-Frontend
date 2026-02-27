@@ -2,6 +2,7 @@ import React, {useEffect, useState} from "react"
 import {Evidence} from "./EvidenceCard";
 import {localize} from "../utils/locale";
 import apiClient from "../utils/apiClient";
+import Skeleton from "./SkeletonLayout";
 
 export interface Case {
     id: number
@@ -24,9 +25,11 @@ const CaseCard: React.FC<Props> = ({caseItem, onClick, detailed = false}) => {
     const [suspects, setSuspects] = useState<any[]>([])
     const [complainants, setComplainants] = useState<any[]>([])
     const [workflowPeople, setWorkflowPeople] = useState<any[]>([])
+    const [loading, setLoading] = useState(false)
 
     useEffect(() => {
         if (!detailed) return;
+        setLoading(true)
 
         const loadDetails = async () => {
             try {
@@ -43,6 +46,8 @@ const CaseCard: React.FC<Props> = ({caseItem, onClick, detailed = false}) => {
 
             } catch (err) {
                 console.error(err)
+            } finally {
+                setLoading(false)
             }
         }
 
@@ -63,80 +68,107 @@ const CaseCard: React.FC<Props> = ({caseItem, onClick, detailed = false}) => {
             <h3>{caseItem.title}</h3>
             <p>{caseItem.description}</p>
             <strong>وضعیت: {localize(caseItem.status)}</strong>
-            {detailed &&
+            {detailed && (
                 <>
-                    <p>تاریخ تشکیل: {new Date(caseItem.created_at).toLocaleString()}</p>
-                    <h4>شواهد</h4>
-                    <table width="100%" border={1} cellPadding={6}>
-                        <thead>
-                        <tr>
-                            <th>عنوان</th>
-                            <th>نوع</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {evidences.map((ev) => (
-                            <tr key={ev.id}>
-                                <td>{ev.title}</td>
-                                <td>{localize(ev.type)}</td>
-                            </tr>
-                        ))}
-                        </tbody>
-                    </table>
-                    <table width="100%" border={1} cellPadding={6}>
-                        <thead>
-                        <tr>
-                            <th>نام</th>
-                            <th>کد ملی</th>
-                            <th>وضعیت</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {suspects.map((s) => (
-                            <tr key={s.id}>
-                                <td>{s.first_name} {s.last_name}</td>
-                                <td>{s.national_id}</td>
-                                <td>{localize(s.status)}</td>
-                            </tr>
-                        ))}
-                        </tbody>
-                    </table>
-                    <h4 style={{ marginTop: 16 }}>شاکیان</h4>
-                    <table width="100%" border={1} cellPadding={6}>
-                        <thead>
-                        <tr>
-                            <th>نام</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {complainants.map((c) => (
-                            <tr key={c.id}>
-                                <td>{c.first_name} {c.last_name}</td>
-                            </tr>
-                        ))}
-                        </tbody>
-                    </table>
-                    <h4 style={{ marginTop: 16 }}>افراد درگیر در روند پرونده</h4>
-                    <table width="100%" border={1} cellPadding={6}>
-                        <thead>
-                        <tr>
-                            <th>نام</th>
-                            <th>نقش</th>
-                        </tr>
-                        </thead>
-                        <tbody>
-                        {workflowPeople.map((w, index) => (
-                            <tr key={index}>
-                                <td>{w.first_name} {w.last_name}</td>
-                                <td>{w.roles.map((role: string) => localize(role)).join(", ")}</td>
-                            </tr>
-                        ))}
-                        </tbody>
-                    </table>
-                </>
-            }
-        </div>
-    )
-}
+                    {loading ? (
+                        <Skeleton width="50%" height={20} />
+                    ) : (
+                        <>
+                            <p>تاریخ تشکیل: {new Date(caseItem.created_at).toLocaleString()}</p>
+                            <h4>شواهد</h4>
+                            <table width="100%" border={1} cellPadding={6}>
+                                <thead>
+                                <tr>
+                                    <th>عنوان</th>
+                                    <th>نوع</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {evidences.map((ev) => (
+                                    <tr key={ev.id}>
+                                        <td>{ev.title}</td>
+                                        <td>{localize(ev.type)}</td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </>
+                    )}
 
-export default CaseCard
+                    {loading ? (
+                        <Skeleton width="50%" height={20} />
+                    ) : (
+                        <>
+                            <table width="100%" border={1} cellPadding={6}>
+                                <thead>
+                                <tr>
+                                    <th>نام</th>
+                                    <th>کد ملی</th>
+                                    <th>وضعیت</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {suspects.map((s) => (
+                                    <tr key={s.id}>
+                                        <td>{s.first_name} {s.last_name}</td>
+                                        <td>{s.national_id}</td>
+                                        <td>{localize(s.status)}</td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </>
+                    )}
+
+                    {loading ? (
+                        <Skeleton width="50%" height={20} />
+                    ) : (
+                        <>
+                            <h4 style={{ marginTop: 16 }}>شاکیان</h4>
+                            <table width="100%" border={1} cellPadding={6}>
+                                <thead>
+                                <tr>
+                                    <th>نام</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {complainants.map((c) => (
+                                    <tr key={c.id}>
+                                        <td>{c.first_name} {c.last_name}</td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </>
+                    )}
+
+                    {loading ? (
+                        <Skeleton width="50%" height={20} />
+                    ) : (
+                        <>
+                            <h4 style={{ marginTop: 16 }}>افراد درگیر در روند پرونده</h4>
+                            <table width="100%" border={1} cellPadding={6}>
+                                <thead>
+                                <tr>
+                                    <th>نام</th>
+                                    <th>نقش</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                {workflowPeople.map((w, index) => (
+                                    <tr key={index}>
+                                        <td>{w.first_name} {w.last_name}</td>
+                                        <td>{w.roles.map((role: string) => localize(role)).join(", ")}</td>
+                                    </tr>
+                                ))}
+                                </tbody>
+                            </table>
+                        </>
+                    )}
+                </>
+            )}
+        </div>
+    );
+};
+
+export default CaseCard;

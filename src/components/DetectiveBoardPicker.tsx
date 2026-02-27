@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import apiClient from "../utils/apiClient";
+import Skeleton from "./SkeletonLayout"; // make sure this import matches your file structure
 
 interface Case {
     id: number;
@@ -42,30 +43,44 @@ const DetectiveBoardPicker: React.FC = () => {
         fetchCases(page);
     }, [page]);
 
-    if (loading) return <div>در حال بارگذاری...</div>;
     if (error) return <div>{error}</div>;
-    if (cases.length === 0) return <div>پرونده‌ای یافت نشد.</div>;
+    if (cases.length === 0 && !loading) return <div>پرونده‌ای یافت نشد.</div>;
 
     return (
         <div>
             <h2>پرونده‌ای را برای دیدن تخته‌ی کارآگاه انتخاب کنید.</h2>
             <ul style={{ listStyle: "none", padding: 0 }}>
-                {cases.map((c) => (
-                    <li
-                        key={c.id}
-                        style={{
-                            padding: "8px 12px",
-                            marginBottom: 6,
-                            border: "1px solid #ccc",
-                            borderRadius: 4,
-                            cursor: "pointer",
-                            background: "#f0f0f0",
-                        }}
-                        onClick={() => navigate(`/board/${c.id}`)}
-                    >
-                        {c.title}
-                    </li>
-                ))}
+                {loading
+                    ? Array.from({ length: pageSize }).map((_, i) => (
+                        <li
+                            key={i}
+                            style={{
+                                padding: "8px 12px",
+                                marginBottom: 6,
+                                border: "1px solid #ccc",
+                                borderRadius: 4,
+                                background: "#f0f0f0",
+                            }}
+                        >
+                            <Skeleton width="80%" height={20} />
+                        </li>
+                    ))
+                    : cases.map((c) => (
+                        <li
+                            key={c.id}
+                            style={{
+                                padding: "8px 12px",
+                                marginBottom: 6,
+                                border: "1px solid #ccc",
+                                borderRadius: 4,
+                                cursor: "pointer",
+                                background: "#f0f0f0",
+                            }}
+                            onClick={() => navigate(`/board/${c.id}`)}
+                        >
+                            {c.title}
+                        </li>
+                    ))}
             </ul>
 
             <div style={{ marginTop: 16 }}>
